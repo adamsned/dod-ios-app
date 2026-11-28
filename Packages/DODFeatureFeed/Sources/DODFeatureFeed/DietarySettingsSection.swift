@@ -30,4 +30,9 @@ public final class DietarySettingsModel {
         }
         store.save(profile)
     }
+
+    public func setOnlyShowFitting(_ on: Bool) {
+        profile.onlyShowFitting = on
+        store.save(profile)
+    }
 }
