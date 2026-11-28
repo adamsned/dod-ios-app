@@ -12,4 +12,13 @@ public final class DietarySettingsModel {
         self.store = store
         self.profile = store.load()
     }
+
+    public func toggle(_ pattern: DietaryPattern) {
+        if profile.patterns.contains(pattern) {
+            profile.patterns.remove(pattern)
+        } else {
+            profile.patterns.insert(pattern)
+        }
+        store.save(profile)
+    }
 }
