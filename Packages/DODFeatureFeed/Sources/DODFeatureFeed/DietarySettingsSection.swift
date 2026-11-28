@@ -56,5 +56,17 @@ public struct DietarySettingsSection: View {
                 )
             }
         }
+
+        Section("Allergens to Avoid") {
+            ForEach(Allergen.allCases, id: \.self) { allergen in
+                Toggle(
+                    allergen.displayName,
+                    isOn: Binding(
+                        get: { model.profile.allergens.contains(allergen) },
+                        set: { _ in model.toggle(allergen) }
+                    )
+                )
+            }
+        }
     }
 }
