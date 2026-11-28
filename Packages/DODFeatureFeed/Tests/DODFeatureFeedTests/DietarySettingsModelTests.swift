@@ -39,4 +39,16 @@ import Testing
         model.toggle(Allergen.nuts)
         #expect(DietarySettingsModel(store: store).profile.isEmpty)
     }
+
+    @Test func secondModelReadsBackSavedValues() throws {
+        let store = try Self.makeStore()
+        let model = DietarySettingsModel(store: store)
+        model.toggle(DietaryPattern.vegan)
+        model.toggle(Allergen.nuts)
+        model.setOnlyShowFitting(true)
+        let reread = DietarySettingsModel(store: store).profile
+        #expect(reread.patterns == [.vegan])
+        #expect(reread.allergens == [.nuts])
+        #expect(reread.onlyShowFitting)
+    }
 }
