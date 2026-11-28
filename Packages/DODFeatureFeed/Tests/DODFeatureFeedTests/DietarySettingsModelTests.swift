@@ -1,0 +1,19 @@
+import DODSupport
+import Foundation
+import Testing
+
+@testable import DODFeatureFeed
+
+@MainActor
+@Suite("DietarySettingsModel (DUT-126)") struct DietarySettingsModelTests {
+    static func makeStore() throws -> DietaryProfileStore {
+        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+        return DietaryProfileStore(defaults: defaults)
+    }
+
+    @Test func freshModelIsEmptyAndFilterOff() throws {
+        let model = DietarySettingsModel(store: try Self.makeStore())
+        #expect(model.profile.isEmpty)
+        #expect(model.profile.onlyShowFitting == false)
+    }
+}
