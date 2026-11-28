@@ -36,3 +36,25 @@ public final class DietarySettingsModel {
         store.save(profile)
     }
 }
+
+public struct DietarySettingsSection: View {
+    @Bindable var model: DietarySettingsModel
+
+    public init(model: DietarySettingsModel) {
+        self.model = model
+    }
+
+    public var body: some View {
+        Section("Dietary Patterns") {
+            ForEach(DietaryPattern.allCases, id: \.self) { pattern in
+                Toggle(
+                    pattern.displayName,
+                    isOn: Binding(
+                        get: { model.profile.patterns.contains(pattern) },
+                        set: { _ in model.toggle(pattern) }
+                    )
+                )
+            }
+        }
+    }
+}
