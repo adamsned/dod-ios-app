@@ -30,4 +30,13 @@ import Testing
         DietarySettingsModel(store: store).toggle(DietaryPattern.keto)
         #expect(DietarySettingsModel(store: store).profile.patterns == [.keto])
     }
+
+    @Test func toggleAllergenAddsAndRemoves() throws {
+        let store = try Self.makeStore()
+        let model = DietarySettingsModel(store: store)
+        model.toggle(Allergen.nuts)
+        #expect(DietarySettingsModel(store: store).profile.allergens == [.nuts])
+        model.toggle(Allergen.nuts)
+        #expect(DietarySettingsModel(store: store).profile.isEmpty)
+    }
 }
