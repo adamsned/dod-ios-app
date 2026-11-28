@@ -16,4 +16,18 @@ import Testing
         #expect(model.profile.isEmpty)
         #expect(model.profile.onlyShowFitting == false)
     }
+
+    @Test func toggleVeganTwiceReturnsToEmpty() throws {
+        let model = DietarySettingsModel(store: try Self.makeStore())
+        model.toggle(DietaryPattern.vegan)
+        #expect(model.profile.patterns == [.vegan])
+        model.toggle(DietaryPattern.vegan)
+        #expect(model.profile.isEmpty)
+    }
+
+    @Test func togglePatternPersists() throws {
+        let store = try Self.makeStore()
+        DietarySettingsModel(store: store).toggle(DietaryPattern.keto)
+        #expect(DietarySettingsModel(store: store).profile.patterns == [.keto])
+    }
 }
