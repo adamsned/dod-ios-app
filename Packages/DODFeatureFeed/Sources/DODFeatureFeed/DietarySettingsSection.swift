@@ -21,4 +21,13 @@ public final class DietarySettingsModel {
         }
         store.save(profile)
     }
+
+    public func toggle(_ allergen: Allergen) {
+        if profile.allergens.contains(allergen) {
+            profile.allergens.remove(allergen)
+        } else {
+            profile.allergens.insert(allergen)
+        }
+        store.save(profile)
+    }
 }
