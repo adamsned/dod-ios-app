@@ -7,7 +7,13 @@ struct FireCircleBoardView: View {
     let board: FireCircleBoard
 
     var body: some View {
-        Text("Fire Circle")
+        if board.cooks.isEmpty {
+            Text("No one else is cooking yet.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        } else {
+            Text("Fire Circle")
+        }
     }
 
     /// m:ss under an hour, h:mm:ss otherwise.
