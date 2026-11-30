@@ -7,19 +7,22 @@ struct FireCircleBoardView: View {
     let board: FireCircleBoard
 
     var body: some View {
-        if board.cooks.isEmpty {
-            Text("No one else is cooking yet.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        } else {
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                VStack(spacing: 12) {
-                    ForEach(board.sorted(now: context.date)) { cook in
-                        FireCircleBoardRow(cook: cook, now: context.date)
+        Group {
+            if board.cooks.isEmpty {
+                Text("No one else is cooking yet.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            } else {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    VStack(spacing: 12) {
+                        ForEach(board.sorted(now: context.date)) { cook in
+                            FireCircleBoardRow(cook: cook, now: context.date)
+                        }
                     }
                 }
             }
         }
+        .accessibilityIdentifier("fireCircleBoard")
     }
 
     /// m:ss under an hour, h:mm:ss otherwise.
