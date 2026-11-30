@@ -22,3 +22,24 @@ struct FireCircleBoardView: View {
         return clock(cook.remaining(now: now))
     }
 }
+
+private struct FireCircleBoardRow: View {
+    let cook: FireCircleCook
+    let now: Date
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(cook.cookName).font(.headline)
+                Text(cook.recipeTitle).font(.subheadline)
+                Text(cook.stepText)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Text(FireCircleBoardView.status(for: cook, now: now))
+                .font(.title2.monospacedDigit())
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
