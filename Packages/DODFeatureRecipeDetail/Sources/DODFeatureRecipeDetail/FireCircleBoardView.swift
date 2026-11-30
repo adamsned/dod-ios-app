@@ -12,7 +12,13 @@ struct FireCircleBoardView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         } else {
-            Text("Fire Circle")
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                VStack(spacing: 12) {
+                    ForEach(board.sorted(now: context.date)) { cook in
+                        FireCircleBoardRow(cook: cook, now: context.date)
+                    }
+                }
+            }
         }
     }
 
