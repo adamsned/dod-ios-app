@@ -53,4 +53,17 @@ struct CookModeProgressTests {
         #expect(mid.fraction == 0.5)
         #expect(mid.counterLabel == "Step 10 of 20")
     }
+
+    @Test func spokenLabelMatchesCounter() {
+        // DUT-2950: the counter Text carries `accessibilityLabel`, so the label
+        // UI tests read must be the same "Step X of Y" as the visible caption,
+        // for empty, single, normal and very long recipes.
+        for count in [0, 1, 3, 500] {
+            let first = CookModeProgress(currentStepIndex: 0, stepCount: count, isFinished: false)
+            #expect(first.accessibilityLabel == first.counterLabel)
+            #expect(first.accessibilityLabel.hasPrefix("Step 1 of "))
+        }
+        let negative = CookModeProgress(currentStepIndex: -4, stepCount: 3, isFinished: false)
+        #expect(negative.accessibilityLabel == "Step 1 of 3")
+    }
 }
