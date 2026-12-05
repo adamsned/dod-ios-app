@@ -109,44 +109,14 @@ extension RecipeDetailView {
                 }
                 .accessibilityLabel(viewModel.isDownloaded ? "Remove download" : "Download for offline use")
 
-                // DUT-1324 — the Share glyph opens the full iOS share sheet with a
-                // custom print-ready recipe PDF (see `RecipePDFRenderer`): Print,
-                // AirDrop, Messages, Mail, contacts, and any share extension. This
-                // replaces the old two-option `Menu` (Share Link / Share as Text).
-                // The PDF is built at tap time (it needs the hero image + the
-                // on-screen scaled/converted recipe), so a `Button` prepares it and
-                // drives a `.sheet` on the body rather than an upfront `ShareLink`.
+                // DUT-2945 — ONE Share glyph opens the app-styled Share menu
+                // (`RecipeShareMenuSheet`): the user picks WHAT to share (Recipe
+                // PDF, Photo Card, Table Tent Card, Pass It Down, Link), then the
+                // system share sheet picks WHERE. Replaces the separate Share
+                // (DUT-1324), QR tent card (DUT-977) and "Pass it down" (DUT-968)
+                // glyphs; see `RecipeDetailView+ShareMenu.swift`.
                 #if os(iOS)
-                Button {
-                    Task { await prepareRecipePDFShare() }
-                } label: {
-                    Image(systemName: "square.and.arrow.up")
-                        .toolbarGlyphChip(foreground: ToolbarGlyphForeground.neutral)
-                }
-                .disabled(viewModel.recipe == nil)
-                .accessibilityLabel("Share recipe")
-
-                // DUT-977 — the tent card glyph opens the full iOS share sheet with
-                // the QR tent card. This reuses the existing share sheet, so the
-                // card can go to Print or AirDrop.
-                Button {
-                    prepareTentCardShare()
-                } label: {
-                    Image(systemName: "qrcode")
-                        .toolbarGlyphChip(foreground: ToolbarGlyphForeground.neutral)
-                }
-                .disabled(viewModel.recipe == nil)
-                .accessibilityLabel("Share table tent card")
-
-                // DUT-968 — "Pass it down": share the recipe as hand-off text.
-                Button {
-                    prepareLegacyHandoffShare(logs: [])
-                } label: {
-                    Image(systemName: "person.2")
-                        .toolbarGlyphChip(foreground: ToolbarGlyphForeground.neutral)
-                }
-                .disabled(viewModel.recipe == nil)
-                .accessibilityLabel("Pass it down to family")
+                shareMenuButton
                 #else
                 // macOS `swift test` slice: no UIKit share sheet — keep a plain
                 // URL ShareLink so the toolbar still compiles cross-platform.
