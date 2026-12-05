@@ -15,8 +15,8 @@ import Foundation
 // List substitution seam (`ShoppingListViewModel+Substitution.swift`, #735).
 extension RecipeDetailViewModel {
 
-    /// The summary surface's state machine. Drives the summary sheet: `.idle`
-    /// keeps it dismissed; `.loading` shows a spinner; `.loaded` shows the
+    /// The summary surface's state machine. Drives the inline summary card: `.idle`
+    /// keeps it collapsed; `.loading` shows a spinner; `.loaded` shows the
     /// summary; `.notFound` shows the graceful "no summary available" copy
     /// (unavailable / empty body / model error / guardrail rejection — the
     /// service never throws).
@@ -78,7 +78,7 @@ extension RecipeDetailViewModel {
     /// Request a summary of the already-cached body text, driving ``summary``
     /// through `.loading` → `.loaded` / `.notFound`. No-op (leaves state
     /// `.idle`) when no model is available, so a spurious call on an
-    /// unsupported device can't open an empty sheet. The underlying service
+    /// unsupported device can't open an empty card. The underlying service
     /// never throws — a `nil` (or empty) result becomes the graceful
     /// `.notFound` state.
     public func requestSummary() async {
@@ -86,7 +86,7 @@ extension RecipeDetailViewModel {
         let body = summaryBodyText
         summary = .loading
         let result = await intelligence.summarize(body)
-        // Guard against a stale completion: if the user dismissed the sheet
+        // Guard against a stale completion: if the user collapsed the card
         // while this awaited, don't clobber the newer `.idle` state.
         guard case .loading = summary else { return }
         if let result, !result.isEmpty {
@@ -96,7 +96,7 @@ extension RecipeDetailViewModel {
         }
     }
 
-    /// Dismiss the summary sheet (return to `.idle`).
+    /// Collapse the summary card (return to `.idle`).
     public func dismissSummary() {
         summary = .idle
     }

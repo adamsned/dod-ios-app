@@ -28,15 +28,15 @@ public enum CookCoachNudge {
         else { return nil }
         let text: String
         if context.timerCompleted {
-            text = "Nice work — that timer's done. Take a breath, then check by feel."
+            text = "Nice work, that timer's done. Take a breath, then check by feel."
         } else if context.stepIndex == context.stepCount - 1 {
-            text = "Last step — you're doing great. Trust what you see and smell."
+            text = "Last step. You're doing great. Trust what you see and smell."
         } else if context.stepIndex == 0 {
             text = "You've got this. Take it one step at a time."
         } else if context.timerRunning {
-            text = "You're doing great — the oven's working. Just keep an eye on the coals."
+            text = "You're doing great. The oven's working, so just keep an eye on the coals."
         } else {
-            text = "You're doing great — ready when you are for the next step."
+            text = "You're doing great. Ready when you are for the next step."
         }
         return String(text.prefix(maxLength))
     }

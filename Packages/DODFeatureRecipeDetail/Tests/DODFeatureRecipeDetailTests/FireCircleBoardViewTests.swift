@@ -16,4 +16,8 @@ struct FireCircleBoardViewTests {
     @Test func clockOneHour() {
         #expect(FireCircleBoardView.clock(3600) == "1:00:00")
     }
+
+    @Test func clockClampsNegativeToZero() {
+        #expect(FireCircleBoardView.clock(-5) == "0:00")
+    }
 }

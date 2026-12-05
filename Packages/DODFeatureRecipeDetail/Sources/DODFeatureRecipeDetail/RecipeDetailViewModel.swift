@@ -233,7 +233,7 @@ public final class RecipeDetailViewModel {
     let intelligence: (any DODIntelligenceService)?
 
     /// US-54 / T-932 — the recipe/article summary surface state, driving the
-    /// summary sheet. `internal(set)` so the same-module `+Summary` extension
+    /// inline summary card. `internal(set)` so the same-module `+Summary` extension
     /// drives the state machine.
     public internal(set) var summary: SummaryState = .idle
 

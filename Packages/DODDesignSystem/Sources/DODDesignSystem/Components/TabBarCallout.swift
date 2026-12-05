@@ -40,6 +40,14 @@ public struct TabBarCallout: View {
     /// The error is ZERO for a centered item and grows toward the outermost tabs,
     /// so this stays visually correct across iPhone widths and orientations.
     private let tailCenterFraction: CGFloat
+    /// DUT-2944 — when set, the tail aims this many points right (+) or left (-)
+    /// of the container's horizontal center, and `tailCenterFraction` is ignored.
+    /// iOS 26's tab bar is a floating capsule sized to its items (not to the
+    /// screen) and centered, so its items sit a FIXED distance from center on
+    /// every iPhone width. A fraction of the screen width can't express that:
+    /// on a 402pt screen the 3rd-of-3 fraction (0.833) aims ~48pt right of the
+    /// Tools button.
+    private let tailCenterOffset: CGFloat?
     /// How far the bubble is inset from the container's horizontal edges. The
     /// component applies this itself (rather than leaving it to the caller) so the
     /// tail's fraction→point conversion can't silently disagree with the layout.
@@ -62,6 +70,7 @@ public struct TabBarCallout: View {
         message: String,
         systemImage: String? = nil,
         tailCenterFraction: CGFloat,
+        tailCenterOffset: CGFloat? = nil,
         horizontalInset: CGFloat = DODSpacing.md,
         accessibilityID: String,
         dismissAccessibilityID: String,
@@ -72,6 +81,7 @@ public struct TabBarCallout: View {
         self.message = message
         self.systemImage = systemImage
         self.tailCenterFraction = tailCenterFraction
+        self.tailCenterOffset = tailCenterOffset
         self.horizontalInset = horizontalInset
         self.accessibilityID = accessibilityID
         self.dismissAccessibilityID = dismissAccessibilityID
@@ -137,6 +147,7 @@ public struct TabBarCallout: View {
             tailWidth: Self.tailWidth,
             tailHeight: Self.tailHeight,
             tailCenterFraction: tailCenterFraction,
+            tailCenterOffset: tailCenterOffset,
             horizontalInset: horizontalInset
         )
     }
@@ -153,6 +164,8 @@ struct DownTailBubble: Shape {
     var tailHeight: CGFloat = 9
     /// See ``TabBarCallout/tailCenterFraction``.
     var tailCenterFraction: CGFloat
+    /// See ``TabBarCallout/tailCenterOffset``.
+    var tailCenterOffset: CGFloat?
     /// See ``TabBarCallout/horizontalInset``.
     var horizontalInset: CGFloat
 
@@ -165,12 +178,20 @@ struct DownTailBubble: Shape {
         radius: CGFloat,
         tailWidth: CGFloat,
         tailCenterFraction: CGFloat,
+        tailCenterOffset: CGFloat? = nil,
         horizontalInset: CGFloat
     ) -> CGFloat {
         // The bubble is inset by `horizontalInset` per side, so the container it
-        // (and the tab bar) is measured against is that much wider.
+        // (and the tab bar) is measured against is that much wider. Equal insets
+        // keep the bubble's midX on the container's center, which is all the
+        // center-offset aim needs.
         let containerWidth = rect.width + horizontalInset * 2
-        let raw = containerWidth * tailCenterFraction - horizontalInset + rect.minX
+        let raw: CGFloat
+        if let tailCenterOffset {
+            raw = rect.midX + tailCenterOffset
+        } else {
+            raw = containerWidth * tailCenterFraction - horizontalInset + rect.minX
+        }
         let lowerBound = rect.minX + radius + tailWidth / 2
         let upperBound = rect.maxX - radius - tailWidth / 2
         // On an implausibly narrow bubble the bounds can invert; center the tail
@@ -188,6 +209,7 @@ struct DownTailBubble: Shape {
             radius: radius,
             tailWidth: tailWidth,
             tailCenterFraction: tailCenterFraction,
+            tailCenterOffset: tailCenterOffset,
             horizontalInset: horizontalInset
         )
 
