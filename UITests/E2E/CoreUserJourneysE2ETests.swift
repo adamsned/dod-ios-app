@@ -52,6 +52,8 @@ final class CoreUserJourneysE2ETests: XCTestCase {
             app.tabBars.firstMatch.waitForExistence(timeout: 5),
             "Tab bar should appear after dismissing the welcome sheet"
         )
+        // DUT-2951: a fresh install floats the First Cookout callout over the feed's lower cards.
+        app.dismissFirstCookoutCalloutIfShown()
 
         // T-737 / L5: target feed cards via the stable `dod.feed.card`
         // identifier so we can't accidentally tap a nav-bar toolbar button
