@@ -99,7 +99,9 @@ extension CookModeView {
                 ) {
                     withAnimation(controlsAnimation) { viewModel.goBack() }
                 }
-                .accessibilityIdentifier("cook-mode-mini-previous")
+                // DUT-2950: same identifier as the expanded transport's button
+                // (one logical control), so UI tests find it in both states.
+                .accessibilityIdentifier(CookModeAccessibilityID.previousStep)
             } else {
                 Color.clear.frame(width: miniNavDiameter, height: miniNavDiameter)
             }
@@ -111,7 +113,9 @@ extension CookModeView {
             ) {
                 withAnimation(controlsAnimation) { viewModel.goNext() }
             }
-            .accessibilityIdentifier("cook-mode-mini-next")
+            // DUT-2950: shares the expanded Next's identifier, so the Next Step
+            // control stays findable after the panel auto-minimizes.
+            .accessibilityIdentifier(CookModeAccessibilityID.nextStep)
         }
         .padding(.vertical, DODSpacing.xs)
         .frame(maxWidth: .infinity)
