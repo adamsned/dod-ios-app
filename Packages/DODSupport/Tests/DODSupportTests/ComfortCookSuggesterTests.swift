@@ -46,4 +46,44 @@ import Testing
         let recipes: [(id: Int, title: String)] = [(8, ""), (2, "Clam Chowder")]
         #expect(ComfortCookSuggester.candidates(from: recipes) == [2])
     }
+
+    @Test func noMatchReturnsNil() {
+        var rng: any RandomNumberGenerator = SystemRandomNumberGenerator()
+        let recipes: [(id: Int, title: String)] = [(2, "Grilled Steak"), (4, "Caesar Salad")]
+        #expect(ComfortCookSuggester.suggest(from: recipes, excluding: nil, using: &rng) == nil)
+    }
+
+    @Test func emptyRecipesReturnsNil() {
+        var rng: any RandomNumberGenerator = SystemRandomNumberGenerator()
+        #expect(ComfortCookSuggester.suggest(from: [], excluding: 1, using: &rng) == nil)
+    }
+
+    @Test func avoidsRepeat() {
+        var rng: any RandomNumberGenerator = SystemRandomNumberGenerator()
+        let recipes: [(id: Int, title: String)] = [
+            (1, "Chicken Noodle Soup"),
+            (2, "Grilled Steak"),
+            (3, "Beef Stew"),
+        ]
+        for _ in 0..<50 {
+            #expect(ComfortCookSuggester.suggest(from: recipes, excluding: 1, using: &rng) == 3)
+        }
+    }
+
+    @Test func singleCandidateMayRepeat() {
+        var rng: any RandomNumberGenerator = SystemRandomNumberGenerator()
+        let recipes: [(id: Int, title: String)] = [(1, "Pot Roast"), (2, "Grilled Steak")]
+        #expect(ComfortCookSuggester.suggest(from: recipes, excluding: 1, using: &rng) == 1)
+    }
+
+    @Test func suggestionIsAComfortCandidate() throws {
+        var rng: any RandomNumberGenerator = SystemRandomNumberGenerator()
+        let recipes: [(id: Int, title: String)] = [
+            (10, "Mac and Cheese"),
+            (20, "Grilled Steak"),
+            (30, "Veggie Lasagna"),
+        ]
+        let pick = try #require(ComfortCookSuggester.suggest(from: recipes, excluding: nil, using: &rng))
+        #expect([10, 30].contains(pick))
+    }
 }
