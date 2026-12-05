@@ -15,6 +15,22 @@ struct FakeIntelligenceIntakeTests {
         #expect(profile?.householdSize == 4)
     }
 
+    @Test func existentialCallUsesFakeProfile() async {
+        let service: any DODIntelligenceService = FakeIntelligenceService()
+        let profile = await service.extractIntakeProfile(from: answers)
+        #expect(profile?.householdSize == 4)
+        #expect(profile?.biggestWorry == "ruining the seasoning")
+    }
+
+    @Test func existentialCallNilWhenEmptyOrOff() async {
+        let service: any DODIntelligenceService = FakeIntelligenceService()
+        let unavailable: any DODIntelligenceService = FakeIntelligenceService(isAvailable: false)
+        let longAnswers = [IntakeAnswer(question: "Any worries?", answer: String(repeating: "rust ", count: 2_000))]
+        #expect(await service.extractIntakeProfile(from: []) == nil)
+        #expect(await unavailable.extractIntakeProfile(from: answers) == nil)
+        #expect(await service.extractIntakeProfile(from: longAnswers)?.householdSize == 4)
+    }
+
     @Test func fakeIntakeIsNilWhenUnavailableOrEmpty() async {
         let unavailable = FakeIntelligenceService(isAvailable: false)
         #expect(await unavailable.extractIntakeProfile(from: answers) == nil)
