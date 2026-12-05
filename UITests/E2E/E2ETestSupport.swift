@@ -47,7 +47,7 @@ enum E2ETestSupport {
 extension XCUIApplication {
     /// DUT-985: with an empty journal, Cook Mode opens on a one-time pep talk. Taps through it when it shows.
     func startCookingPastPepTalk() {
-        let start = buttons["Start cooking"]
+        let start = buttons["cook-pep-talk-start"]
         if start.waitForExistence(timeout: 3) { start.tap() }
     }
 

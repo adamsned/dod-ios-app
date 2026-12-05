@@ -25,4 +25,15 @@ import Testing
         #expect(CastIronRescue.heatTip(for: .sticking, profile: profile) == nil)
         #expect(CastIronRescue.heatTip(for: .flareUp, profile: profile) == nil)
     }
+    /// DUT-2946 — no em/en dashes in any user-facing rescue copy.
+    @Test func rescueCopyHasNoDashes() {
+        let profile = RecipeHeatProfile.Derived(ovenTempF: 375, task: .bake)
+        for problem in CastIronRescue.Problem.allCases {
+            let rescue = CastIronRescue.rescue(for: problem)
+            let tip = CastIronRescue.heatTip(for: problem, profile: profile) ?? ""
+            for line in [problem.title, rescue.reassurance, tip] + rescue.steps {
+                #expect(!line.contains("\u{2014}") && !line.contains("\u{2013}"), "dash in: \(line)")
+            }
+        }
+    }
 }
