@@ -37,8 +37,12 @@ struct CookPepTalkView: View {
                     .accessibilityLabel("Finished \(recipe.title)")
                 }
                 Text("Done looks like this.").font(.headline)
-                Button("Start cooking", action: onStart).buttonStyle(.borderedProminent)
-                Button("Not now", action: onCancel)
+                // DUT-2947: Title Case controls (CL-305); UI tests match the identifiers.
+                Button("Start Cooking", action: onStart)
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("cook-pep-talk-start")
+                Button("Not Now", action: onCancel)
+                    .accessibilityIdentifier("cook-pep-talk-not-now")
             }
             .padding()
         }

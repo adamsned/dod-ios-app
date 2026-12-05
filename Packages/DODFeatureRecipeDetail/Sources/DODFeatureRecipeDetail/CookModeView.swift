@@ -47,6 +47,9 @@ public struct CookModeView: View {
     @State var isReadyToServePresented: Bool = false
     /// DUT-987 — set on confirm so the journal sheet opens once the check sheet has dismissed.
     @State var openJournalAfterReadyCheck: Bool = false
+    /// DUT-2947 — the step hero's bottom edge (global); drives the top fade
+    /// backdrop behind the floating controls. `.infinity` = no hero on screen.
+    @State var heroBottomY: CGFloat = .infinity
     /// DUT-981 — drives the "Share the Praise" sheet; `internal` for `CookModeView+StepBody.swift`.
     @State var isGuestReactionPresented: Bool = false
     /// T-912 / DUT-551 — Heat Coach sheet over the cover; `internal` for `CookModeView+StepBody`.
@@ -190,6 +193,8 @@ public struct CookModeView: View {
                     CookModeStepIndicator(viewModel: viewModel)
                         .padding(.bottom, DODSpacing.xs)
                 }
+                // DUT-2947 — fades in behind the controls once the hero scrolls away.
+                topFadeBackdrop(topInset: topInset)
                 // Floating back + ingredients controls over the hero's blur strip.
                 cookModeTopBar()
             }
