@@ -51,6 +51,8 @@ struct PanCheckQuery: EntityQuery {
 }
 
 #if canImport(VisualIntelligence)
+// DUT-2952: device-SDK only, so simulator CI never compiles this; keep it gated like the type.
+@available(iOS 26.0, *)
 extension PanCheckQuery: IntentValueQuery {}
 #endif
 

@@ -47,6 +47,9 @@ public struct CookModeView: View {
     @State var isReadyToServePresented: Bool = false
     /// DUT-987 — set on confirm so the journal sheet opens once the check sheet has dismissed.
     @State var openJournalAfterReadyCheck: Bool = false
+    /// DUT-2947 — the step hero's bottom edge (global); drives the top fade
+    /// backdrop behind the floating controls. `.infinity` = no hero on screen.
+    @State var heroBottomY: CGFloat = .infinity
     /// DUT-981 — drives the "Share the Praise" sheet; `internal` for `CookModeView+StepBody.swift`.
     @State var isGuestReactionPresented: Bool = false
     /// T-912 / DUT-551 — Heat Coach sheet over the cover; `internal` for `CookModeView+StepBody`.
@@ -120,9 +123,6 @@ public struct CookModeView: View {
     /// `CookModeView+Controls.swift` owns its lifecycle.
     @State var minimizeTask: Task<Void, Never>?
 
-    /// DUT-102 - Campfire Mode (max brightness, XXL text, Day/Night).
-    @State private var campfire = CampfireSession()
-
     public init(
         recipe: Recipe,
         initialCheckedIngredients: Set<UUID>,
@@ -193,24 +193,10 @@ public struct CookModeView: View {
                     CookModeStepIndicator(viewModel: viewModel)
                         .padding(.bottom, DODSpacing.xs)
                 }
+                // DUT-2947 — fades in behind the controls once the hero scrolls away.
+                topFadeBackdrop(topInset: topInset)
                 // Floating back + ingredients controls over the hero's blur strip.
                 cookModeTopBar()
-                // DUT-102 - one-tap Campfire Mode entry, below the top bar.
-                if !campfire.isActive && !viewModel.isFinished {
-                    Button {
-                        campfire.enter()
-                    } label: {
-                        Image(systemName: "flame.fill")
-                            .font(.system(size: 22, weight: .bold))
-                            .foregroundStyle(DODColor.burntOrange)
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("Campfire Mode")
-                    .accessibilityIdentifier("cook-mode-campfire")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .padding(.top, 56)
-                    .padding(.trailing, DODSpacing.md + 48)
-                }
             }
             // The whole Cook Mode surface uses the shared `surface` token.
             // color per appearance (Flour #F2F1EC, Cocoa #1B140E, Seasoned Cast
@@ -219,22 +205,6 @@ public struct CookModeView: View {
         }
         .gesture(swipeGesture, including: Self.swipeGestureMask(voiceOverEnabled: voiceOverEnabled))
         .cookModeRotor(items: rotorItems) { handleRotor($0) }
-        .overlay {
-            if campfire.isActive {
-                CampfireModeView(
-                    variant: campfire.variant,
-                    stepText: viewModel.currentStep.map { convertedStepText($0.text) } ?? "",
-                    stepLabel: stepCounterLabel,
-                    isFinished: viewModel.isFinished,
-                    timers: viewModel.stepTimers,
-                    currentStepIndex: viewModel.currentStepIndex,
-                    onPrev: { viewModel.goBack() },
-                    onNext: { advance() },
-                    onToggleVariant: { campfire.toggleVariant() },
-                    onExit: { campfire.exit() }
-                )
-            }
-        }
         .overlay(alignment: .bottom) { autoAdvanceBanner }  // DUT-173
         .sheet(isPresented: $ingredientsDrawerVisible) {
             ingredientsDrawer
@@ -318,7 +288,6 @@ public struct CookModeView: View {
             wakeControls()
         }
         .onDisappear {
-            campfire.exit()
             // DUT-596 — cancel the in-flight minimize task ...
             minimizeTask?.cancel()
             minimizeTask = nil
@@ -331,7 +300,6 @@ public struct CookModeView: View {
         // the `didBegin` / `priorIdleTimerDisabled` symmetry, so they never
         // double-restore against the `.onDisappear` `endCookMode` above.
         .onChange(of: scenePhase) { _, newPhase in
-            if newPhase != .active { campfire.exit() }
             Self.handleScenePhaseChange(newPhase, viewModel: viewModel)
         }
     }
@@ -391,7 +359,6 @@ public struct CookModeView: View {
     /// `internal` (not `private`) so the header's Done button in
     /// `CookModeView+Header.swift` can call it.
     func close() {
-        campfire.exit()
         viewModel.endCookMode()
         onClose(viewModel.checkedIngredientIDs)
     }

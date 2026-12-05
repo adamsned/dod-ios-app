@@ -109,9 +109,9 @@ enum CookModeProbeStripText {
         case .scanning: return "Looking for your probe…"
         case .connecting: return "Connecting to probe…"
         case .connected: return "Probe connected"
-        case .outOfRange: return "Probe out of range — move closer"
-        case .lost: return "Probe connection lost — enter temperature manually"
-        case .unauthorized: return "Bluetooth access is off — enter temperature manually"
+        case .outOfRange: return "Probe out of range. Move closer."
+        case .lost: return "Probe connection lost. Enter the temperature manually."
+        case .unauthorized: return "Bluetooth access is off. Enter the temperature manually."
         }
     }
 

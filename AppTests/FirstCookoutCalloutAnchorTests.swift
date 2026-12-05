@@ -45,6 +45,17 @@ final class FirstCookoutCalloutAnchorTests: XCTestCase {
         )
     }
 
+    /// DUT-2944 — on iOS 26's floating tab bar, Tools (3rd of 3) is one item
+    /// pitch right of center, whatever the screen width.
+    func test_floatingBarOffset_aimsOnePitchRightOfCenterForTools() {
+        XCTAssertEqual(RootView.toolsTabTailOffset, RootView.floatingTabItemPitch, accuracy: 0.0001)
+        if #available(iOS 26.0, *) {
+            XCTAssertEqual(RootView.toolsTabTailOffsetIfFloating, RootView.toolsTabTailOffset)
+        } else {
+            XCTAssertNil(RootView.toolsTabTailOffsetIfFloating)
+        }
+    }
+
     /// The review/UI-test override must be OFF unless a launch flag turns it on —
     /// otherwise a production build would re-nudge cooks who already dismissed it.
     func test_forceFlagDefaultsOff_soRealDismissalsAreHonoured() {

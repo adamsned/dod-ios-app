@@ -30,7 +30,7 @@ extension CookModeView {
             VStack(alignment: .leading, spacing: DODSpacing.lg) {
                 // DUT-1392 — "Ask the Recipe" sits right under the recipe name.
                 VStack(alignment: .leading, spacing: DODSpacing.xs) {
-                    heroView(topInset: topInset)
+                    trackingHeroBottom(heroView(topInset: topInset))
                     askAboutRecipeLink
                     Button {
                         wakeControls()
