@@ -34,8 +34,9 @@ extension RootView {
                 if !DODEnvironment.suppressFirstRunPrompts {
                     Task { await runFirstRunSetup() }
                 }
+                // DUT-2944 — the DUT-982 first-cook quiz sheet that used to follow
+                // here is gone; the welcome screen hands straight to the app.
                 showOnboarding = false
-                showFirstCookQuiz = true
             }
         )
     }
