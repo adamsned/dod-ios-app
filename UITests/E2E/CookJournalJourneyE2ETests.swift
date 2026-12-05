@@ -73,6 +73,10 @@ final class CookJournalJourneyE2ETests: XCTestCase {
         let logCook = app.buttons["cook-mode-log-cook"]
         XCTAssertTrue(logCook.waitForExistence(timeout: 8), "the Done card should reveal 'Add to Cooking Journal'")
         logCook.tap()
+        // DUT-2073 / DUT-987: the Ready-to-Serve check opens first and chains into the journal sheet on confirm.
+        let readyConfirm = app.buttons["ready-to-serve-confirm"]
+        XCTAssertTrue(readyConfirm.waitForExistence(timeout: 8), "the Ready-to-Serve check should open first")
+        readyConfirm.tap()
         let save = app.buttons["cook-mode-journal-save"]
         XCTAssertTrue(save.waitForExistence(timeout: 8), "the journal-log sheet should present its Save button")
         save.tap()
