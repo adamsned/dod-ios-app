@@ -41,6 +41,31 @@ extension RootView {
         return (CGFloat(index) + 0.5) / CGFloat(tabs.count)
     }
 
+    /// DUT-2944 — the spacing between neighbouring tab items on iOS 26's
+    /// floating tab bar, in points. That bar is a capsule sized to its items and
+    /// centered on screen, so (unlike the old edge-to-edge bar) an item's distance
+    /// from the screen's center is the same on every iPhone width. Measured on the
+    /// iPhone 17 Pro and 17 Pro Max simulators (iOS 27): Recipes, Saved, and Tools
+    /// sit ~86pt apart.
+    static let floatingTabItemPitch: CGFloat = 86
+
+    /// DUT-2944 — where the tail aims on iOS 26+, in points from the screen's
+    /// center: item `i` of `n` sits `(i - (n - 1) / 2)` pitches off center
+    /// (Tools, 3rd of 3, is one pitch right). Derived from ``AppTab/allCases``
+    /// like the fraction, so reordering tabs re-aims it.
+    static var toolsTabTailOffset: CGFloat {
+        let tabs = AppTab.allCases
+        guard let index = tabs.firstIndex(of: .cookingTools) else { return 0 }
+        return (CGFloat(index) - CGFloat(tabs.count - 1) / 2) * floatingTabItemPitch
+    }
+
+    /// The center offset on iOS 26+ (floating tab bar); `nil` before that, where
+    /// the edge-to-edge bar makes ``toolsTabTailFraction`` exact.
+    static var toolsTabTailOffsetIfFloating: CGFloat? {
+        if #available(iOS 26.0, *) { return toolsTabTailOffset }
+        return nil
+    }
+
     /// The dismissal as the gate should see it.
     ///
     /// `-DODForceFirstCookoutCallout` (see ``DODEnvironment/forceFirstCookoutCallout``)
@@ -88,6 +113,7 @@ extension RootView {
                 // its tail points at. Burnt orange on the icon only.
                 systemImage: "frying.pan.fill",
                 tailCenterFraction: Self.toolsTabTailFraction,
+                tailCenterOffset: Self.toolsTabTailOffsetIfFloating,
                 accessibilityID: "first-cookout-callout",
                 dismissAccessibilityID: "first-cookout-callout-dismiss",
                 activateActionName: "Open Your First Cookout",
