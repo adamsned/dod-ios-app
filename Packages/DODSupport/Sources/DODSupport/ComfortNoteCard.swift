@@ -17,4 +17,9 @@ public struct ComfortNoteCard: Sendable, Equatable {
             + "Just eat, rest, and know you're loved."
         self.signoff = fromName.isEmpty ? "With love" : "With love, \(fromName)"
     }
+
+    /// Plain-text form for sharing or printing.
+    public var plainText: String {
+        [greeting, "", body, "", signoff].joined(separator: "\n")
+    }
 }
