@@ -19,8 +19,8 @@ struct ShoppingListEntityTests {
 
         let snapshot = ShoppingListStore.Snapshot(
             items: [
-                ShoppingListViewModel.Item(ingredientText: "flour", recipeTitle: "Bread", aisle: .pantry),
-                ShoppingListViewModel.Item(ingredientText: "salt", recipeTitle: "Bread", aisle: .spices),
+                ShoppingListViewModel.Item(id: id1, ingredientText: "flour", recipeTitle: "Bread", aisle: .pantry),
+                ShoppingListViewModel.Item(id: id2, ingredientText: "salt", recipeTitle: "Bread", aisle: .spices),
             ],
             checkedIDs: [],
             alreadyHaveIDs: [id1]
@@ -41,8 +41,8 @@ struct ShoppingListEntityTests {
 
         let snapshot = ShoppingListStore.Snapshot(
             items: [
-                ShoppingListViewModel.Item(ingredientText: "flour", recipeTitle: "Bread", aisle: .pantry),
-                ShoppingListViewModel.Item(ingredientText: "salt", recipeTitle: "Bread", aisle: .spices),
+                ShoppingListViewModel.Item(id: id1, ingredientText: "flour", recipeTitle: "Bread", aisle: .pantry),
+                ShoppingListViewModel.Item(id: id2, ingredientText: "salt", recipeTitle: "Bread", aisle: .spices),
             ],
             checkedIDs: [id1],
             alreadyHaveIDs: []
