@@ -54,4 +54,32 @@ import Testing
         #expect(card.signoff == "With love, \(longName)")
         #expect(card.body.contains(longName))
     }
+
+    @Test func plainTextContainsDish() {
+        let card = ComfortNoteCard(dishTitle: "Chicken Noodle Soup", recipient: "Mom", from: "Ned")
+        #expect(card.plainText.contains("Chicken Noodle Soup"))
+    }
+
+    @Test func plainTextJoinsSections() {
+        let card = ComfortNoteCard(dishTitle: "Beef Stew", recipient: "Mom", from: "Ned")
+        let expected = "Thinking of you, Mom,\n\n\(card.body)\n\nWith love, Ned"
+        #expect(card.plainText == expected)
+    }
+
+    @Test func plainTextWithoutNames() {
+        let card = ComfortNoteCard(dishTitle: "Soup", recipient: nil, from: "   ")
+        let lines = card.plainText.components(separatedBy: "\n")
+        #expect(lines == ["Thinking of you,", "", card.body, "", "With love"])
+    }
+
+    @Test func plainTextWithEmptyDish() {
+        let card = ComfortNoteCard(dishTitle: "", recipient: nil, from: nil)
+        #expect(card.plainText.components(separatedBy: "\n").count == 5)
+    }
+
+    @Test func plainTextKeepsLongDish() {
+        let longDish = String(repeating: "Stew ", count: 1_000)
+        let card = ComfortNoteCard(dishTitle: longDish, recipient: nil, from: nil)
+        #expect(card.plainText.contains(longDish))
+    }
 }
