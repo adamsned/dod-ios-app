@@ -33,9 +33,9 @@ enum RecipeShareOption: String, CaseIterable, Identifiable, Sendable {
     var subtitle: String {
         switch self {
         case .recipePDF: "A print-ready copy at your servings"
-        case .photoCard: "A picture card with a QR code to the recipe"
-        case .tentCard: "A folding card guests scan at the table"
-        case .passItDown: "Hand the recipe down to family as text"
+        case .photoCard: "A photo card with a QR code"
+        case .tentCard: "A folding QR card for the table"
+        case .passItDown: "Hand it down to family as text"
         case .link: "The recipe's web address"
         }
     }
