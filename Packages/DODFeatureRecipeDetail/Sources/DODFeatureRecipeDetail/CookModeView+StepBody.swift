@@ -47,15 +47,9 @@ extension CookModeView {
                 .accessibilityLabel(
                     Self.stepAccessibilityLabel(step: step.step, text: displayText, showBadge: showBadge)
                 )
-            if let nudge = viewModel.currentCoachNudge {
-                Text(nudge)
-                    .dodFont(DODType.caption)
-                    .foregroundStyle(DODColor.accent)
-                    .accessibilityIdentifier("cookMode.coachNudge")
-            }
-            if let note = viewModel.trainingWheelsNote {
-                trainingWheelsCard(note)
-            }
+            // DUT-2946 — one compact coach card (live nudge or first-cook
+            // training wheels) directly under the instruction it coaches.
+            coachTipCard
         }
         .padding(.horizontal, DODSpacing.md)
     }
@@ -217,22 +211,5 @@ extension CookModeView {
                 announce("Step \(step.step). \(convertedStepText(step.text))")
             }
         }
-    }
-
-    /// DUT-986 — first-cook-only reassurance + explicit checkpoint.
-    private func trainingWheelsCard(_ note: TrainingWheels.Note) -> some View {
-        VStack(alignment: .leading, spacing: DODSpacing.xs) {
-            Text(note.reassurance)
-                .dodFont(DODType.body)
-                .foregroundStyle(DODColor.label)
-            Text(note.checkpoint)
-                .dodFont(DODType.body)
-                .foregroundStyle(DODColor.labelSecondary)
-        }
-        .padding(DODSpacing.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(DODColor.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("cook-mode-training-wheels")
     }
 }
