@@ -26,7 +26,7 @@ struct CookPepTalkView: View {
                 if let time = Self.timeCommitmentText(for: recipe) {
                     Label(time, systemImage: "clock")
                 }
-                Text("Mistakes are normal on a first cook. Take it one step at a time — you can pause anytime.")
+                Text("Mistakes are normal on a first cook. Take it one step at a time, and you can pause anytime.")
                 if let url = recipe.heroImageLargeURL ?? recipe.heroImage {
                     AsyncImage(url: url) {
                         $0.resizable().scaledToFit()
