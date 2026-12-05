@@ -51,6 +51,13 @@ extension XCUIApplication {
         if start.waitForExistence(timeout: 3) { start.tap() }
     }
 
+    /// DUT-2951: a fresh install shows the First Cookout callout over the bottom of the Feed, where it can
+    /// cover a recipe card. Taps its X when it shows so a card tap reaches the card.
+    func dismissFirstCookoutCalloutIfShown() {
+        let dismiss = buttons["first-cookout-callout-dismiss"]
+        if dismiss.waitForExistence(timeout: 3) { dismiss.tap() }
+    }
+
 
     /// Launch the host into L5 E2E mode with the standard set of overrides
     /// every journey needs.

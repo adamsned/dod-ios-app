@@ -51,15 +51,19 @@ struct CookModeStepIndicator: View {
 
     var body: some View {
         HStack(spacing: DODSpacing.sm) {
+            // DUT-2950: the bar is decorative. The counter (or the Done star)
+            // carries the whole status, so VoiceOver still hears one "Step X of
+            // Y" stop and UI tests find it as static text by its identifier.
             progressBar
+                .accessibilityHidden(true)
             trailingStatus
+                .accessibilityLabel(progress.accessibilityLabel)
+                .accessibilityIdentifier(CookModeAccessibilityID.stepCounter)
         }
         .padding(.horizontal, DODSpacing.md)
         .padding(.vertical, DODSpacing.xs)
         .frame(maxWidth: .infinity)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: progress.isFinished)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(progress.accessibilityLabel)
     }
 
     /// The full-width progress track + burnt-orange fill.
@@ -89,7 +93,6 @@ struct CookModeStepIndicator: View {
                 .font(.system(size: starSize, weight: .semibold))
                 .foregroundStyle(DODColor.burntOrange)
                 .transition(.scale.combined(with: .opacity))
-                .accessibilityHidden(true)
         } else {
             Text(progress.counterLabel)
                 .dodFont(counterFont)
