@@ -252,7 +252,7 @@ public struct RecipeDetailView: View {
         // body render via `ArticleDetailView` with the carried `Recipe`
         // (kind == .article, populated `articleBodyHTML`).
         case .article(let article):
-            ArticleDetailView(recipe: article, onSummarize: summarizeAction)
+            ArticleDetailView(recipe: article, summary: summaryHeaderModel)
         }
     }
 
