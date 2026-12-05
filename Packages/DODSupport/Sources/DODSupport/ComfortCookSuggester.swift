@@ -20,4 +20,14 @@ public enum ComfortCookSuggester {
         }
         return matches.map { $0.id }
     }
+
+    /// One suggestion, never repeating `lastShown` when another candidate
+    /// exists. `nil` when no recipe title matches a comfort keyword.
+    public static func suggest(
+        from recipes: [(id: Int, title: String)],
+        excluding lastShown: Int?,
+        using generator: inout any RandomNumberGenerator
+    ) -> Int? {
+        RandomRecipePicker.pick(from: candidates(from: recipes), excluding: lastShown, using: &generator)
+    }
 }
