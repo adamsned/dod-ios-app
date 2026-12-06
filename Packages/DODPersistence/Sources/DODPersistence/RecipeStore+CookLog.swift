@@ -58,7 +58,10 @@ extension RecipeStore {
             cookedAt: entry.cookedAt,
             note: entry.note,
             personalRating: entry.personalRating,
-            photoLocalID: entry.photoLocalID
+            photoLocalID: entry.photoLocalID,
+            confidence: entry.confidence,
+            occasionRaw: entry.occasion.rawValue,
+            recipient: entry.recipient
         )
         modelContext.insert(inserted)
         do {
@@ -110,7 +113,10 @@ extension RecipeStore {
         let previousPhotoID = row.photoLocalID
         row.note = entry.note
         row.personalRating = entry.personalRating
+        row.confidence = entry.confidence
         row.photoLocalID = entry.photoLocalID
+        row.occasionRaw = entry.occasion.rawValue
+        row.recipient = entry.recipient
         if let previousPhotoID, previousPhotoID != entry.photoLocalID {
             CookPhotoStore().delete(id: previousPhotoID)
         }
@@ -173,7 +179,10 @@ extension RecipeStore {
             cookedAt: row.cookedAt,
             note: row.note,
             personalRating: row.personalRating,
-            photoLocalID: row.photoLocalID
+            photoLocalID: row.photoLocalID,
+            confidence: row.confidence,
+            occasion: CookOccasion(rawValueOrDefault: row.occasionRaw),
+            recipient: row.recipient
         )
     }
 }

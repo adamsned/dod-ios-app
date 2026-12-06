@@ -29,6 +29,8 @@ public struct CookModeView: View {
     /// DUT-529 — restores the idle timer when the app backgrounds and re-arms it on `.active`
     /// (begin/endCookMode are idempotent).
     @Environment(\.scenePhase) private var scenePhase
+    /// DUT-1017 — foldable posture; `.tent` swaps in the two-pane layout.
+    @Environment(\.cookModePosture) var cookModePosture
     /// DUT-137 — re-evaluated live on Stage Manager / Split View resize; state in
     /// `viewModel` is untouched so no cook state is lost.
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -45,11 +47,14 @@ public struct CookModeView: View {
     @State var isReadyToServePresented: Bool = false
     /// DUT-987 — set on confirm so the journal sheet opens once the check sheet has dismissed.
     @State var openJournalAfterReadyCheck: Bool = false
+    /// DUT-2947 — the step hero's bottom edge (global); drives the top fade
+    /// backdrop behind the floating controls. `.infinity` = no hero on screen.
+    @State var heroBottomY: CGFloat = .infinity
     /// DUT-981 — drives the "Share the Praise" sheet; `internal` for `CookModeView+StepBody.swift`.
     @State var isGuestReactionPresented: Bool = false
     /// T-912 / DUT-551 — Heat Coach sheet over the cover; `internal` for `CookModeView+StepBody`.
     @State var isHeatCoachPresented: Bool = false
-    /// DUT-1385 — drives the "Ask About This Recipe" sheet over the cover.
+    /// DUT-1385 — drives the "Ask the Recipe" sheet over the cover.
     @State var isAskPresented: Bool = false
     /// DUT-970 — drives the Cast-Iron Rescue sheet.
     @State var isRescuePresented: Bool = false
@@ -71,9 +76,9 @@ public struct CookModeView: View {
     /// (`HeatCoachView` lives in `DODFeatureFeed`, which this package can't import).
     /// `nil` hides the heat shortcut. `internal` so `CookModeView+StepBody.swift` can gate on it.
     let heatCoachSheet: (() -> AnyView)?
-    /// DUT-1385 — builds the "Ask About This Recipe" chat (title, recipe text);
-    /// `nil` hides the top-bar sparkle button. See `CookModeView+Ask.swift`.
-    let askSheet: ((String, String) -> AnyView)?
+    /// DUT-1385 — builds the "Ask the Recipe" chat (title, recipe text, chips);
+    /// `nil` hides the sparkle link. See `CookModeView+Ask.swift`.
+    let askSheet: CookModeSheets.AskRecipeBuilder?
     /// Scale factor from the host detail screen so drawer rows match the scaled list (AC-7.5 / US-31).
     let ingredientScaleFactor: Double
 
@@ -118,9 +123,6 @@ public struct CookModeView: View {
     /// `CookModeView+Controls.swift` owns its lifecycle.
     @State var minimizeTask: Task<Void, Never>?
 
-    /// DUT-102 - Campfire Mode (max brightness, XXL text, Day/Night).
-    @State private var campfire = CampfireSession()
-
     public init(
         recipe: Recipe,
         initialCheckedIngredients: Set<UUID>,
@@ -129,7 +131,7 @@ public struct CookModeView: View {
         onLogCook: ((CookLogEntry) -> Void)? = nil,
         onPostGuestReaction: ((String, String, Int?) async -> Bool)? = nil,
         heatCoachSheet: (() -> AnyView)? = nil,
-        askSheet: ((String, String) -> AnyView)? = nil,
+        askSheet: CookModeSheets.AskRecipeBuilder? = nil,
         isFirstCookEver: Bool = false
     ) {
         #if canImport(MediaPlayer)
@@ -162,13 +164,11 @@ public struct CookModeView: View {
             let topInset = geo.safeAreaInsets.top
             ZStack(alignment: .top) {
                 VStack(spacing: 0) {
-                    // Immersive full-bleed hero (blur strip + overlaid title)
-                    // replaces the old title bar + inset card, reclaiming the
-                    // header height for the step text. `.ignoresSafeArea(top)` lets
-                    // the hero sit under the floating controls; only the TOP is
-                    // ignored so the player + counter still clear the home
-                    // indicator.
-                    if viewModel.isFinished {
+                    // Immersive full-bleed hero under the floating controls; only the
+                    // TOP safe area is ignored so the player + counter clear the home indicator.
+                    if cookModePosture.usesTwoPane(isFinished: viewModel.isFinished) {
+                        tentLayout
+                    } else if viewModel.isFinished {
                         // Done: hero pinned, celebratory card centered in the
                         // space above the controls (Spacers, no scroll needed).
                         VStack(spacing: 0) {
@@ -193,53 +193,41 @@ public struct CookModeView: View {
                     CookModeStepIndicator(viewModel: viewModel)
                         .padding(.bottom, DODSpacing.xs)
                 }
+                // DUT-2947 — fades in behind the controls once the hero scrolls away.
+                topFadeBackdrop(topInset: topInset)
                 // Floating back + ingredients controls over the hero's blur strip.
                 cookModeTopBar()
-                // DUT-102 - one-tap Campfire Mode entry, below the top bar.
-                if !campfire.isActive && !viewModel.isFinished {
-                    Button {
-                        campfire.enter()
-                    } label: {
-                        Image(systemName: "flame.fill")
-                            .font(.system(size: 22, weight: .bold))
-                            .foregroundStyle(DODColor.burntOrange)
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("Campfire Mode")
-                    .accessibilityIdentifier("cook-mode-campfire")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .padding(.top, 56)
-                    .padding(.trailing, DODSpacing.md + 48)
-                }
             }
             // The whole Cook Mode surface uses the shared `surface` token.
             // color per appearance (Flour #F2F1EC, Cocoa #1B140E, Seasoned Cast
             // Iron OLED #000000), not the old mismatched `surfaceWarm` panel.
             .background(DODColor.surface.ignoresSafeArea())
         }
-        .gesture(swipeGesture)
-        .overlay {
-            if campfire.isActive {
-                CampfireModeView(
-                    variant: campfire.variant,
-                    stepText: viewModel.currentStep.map { convertedStepText($0.text) } ?? "",
-                    stepLabel: stepCounterLabel,
-                    isFinished: viewModel.isFinished,
-                    timers: viewModel.stepTimers,
-                    currentStepIndex: viewModel.currentStepIndex,
-                    onPrev: { viewModel.goBack() },
-                    onNext: { advance() },
-                    onToggleVariant: { campfire.toggleVariant() },
-                    onExit: { campfire.exit() }
-                )
-            }
-        }
+        .gesture(swipeGesture, including: Self.swipeGestureMask(voiceOverEnabled: voiceOverEnabled))
+        .cookModeRotor(items: rotorItems) { handleRotor($0) }
         .overlay(alignment: .bottom) { autoAdvanceBanner }  // DUT-173
         .sheet(isPresented: $ingredientsDrawerVisible) {
             ingredientsDrawer
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
+        .sheet(
+            isPresented: $isReadyToServePresented,
+            onDismiss: {
+                // DUT-987 — chain into the journal sheet only after the check sheet is gone.
+                if openJournalAfterReadyCheck {
+                    openJournalAfterReadyCheck = false
+                    isJournalLogPresented = true
+                }
+            },
+            content: { () in
+                ReadyToServeCheckView(content: ReadyToServeContent.make(for: viewModel.recipe)) {
+                    openJournalAfterReadyCheck = true
+                }
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+            }
+        )
         .sheet(isPresented: $isJournalLogPresented) {
             // DUT-326 — self-contained capture sheet (equivalent to the Feed
             // package's CookJournalEntryView, which this package can't import).
@@ -287,11 +275,11 @@ public struct CookModeView: View {
         .sensoryFeedback(.selection, trigger: viewModel.isPlaying)
         // DUT-401 — announce timer completion (skip the initial 0 so mounting is silent).
         .onChange(of: viewModel.timerCompletionTick) { _, tick in
-            if tick > 0 { announce("Timer complete.") }
+            if tick > 0 { announceTimerComplete() }
             if tick > 0, autoAdvanceOnTimer { AudioServicesPlaySystemSound(1007) }
         }
         // DUT-401 — announce the new step so VoiceOver users aren't left hunting for it.
-        .onChange(of: viewModel.currentStepIndex) { _, _ in announceCurrentStep() }
+        .onChange(of: viewModel.currentStepIndex) { _, _ in handleStepChange() }
         .onChange(of: autoAdvanceOnTimer) { _, new in viewModel.autoAdvanceEnabled = new }
         .onChange(of: viewModel.isFinished) { _, _ in
             announceCurrentStep()
@@ -300,7 +288,6 @@ public struct CookModeView: View {
             wakeControls()
         }
         .onDisappear {
-            campfire.exit()
             // DUT-596 — cancel the in-flight minimize task ...
             minimizeTask?.cancel()
             minimizeTask = nil
@@ -313,7 +300,6 @@ public struct CookModeView: View {
         // the `didBegin` / `priorIdleTimerDisabled` symmetry, so they never
         // double-restore against the `.onDisappear` `endCookMode` above.
         .onChange(of: scenePhase) { _, newPhase in
-            if newPhase != .active { campfire.exit() }
             Self.handleScenePhaseChange(newPhase, viewModel: viewModel)
         }
     }
@@ -373,7 +359,6 @@ public struct CookModeView: View {
     /// `internal` (not `private`) so the header's Done button in
     /// `CookModeView+Header.swift` can call it.
     func close() {
-        campfire.exit()
         viewModel.endCookMode()
         onClose(viewModel.checkedIngredientIDs)
     }

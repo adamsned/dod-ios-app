@@ -117,4 +117,23 @@ final class TabBarCalloutTailTests: XCTestCase {
         )
         XCTAssertEqual(x, rect.midX, accuracy: 0.01)
     }
+
+    // MARK: - DUT-2944: center-offset aim (iOS 26 floating tab bar)
+
+    /// With a center offset, the tail lands that many points from the screen's
+    /// center on every width, ignoring the fraction.
+    func test_centerOffset_landsAtAFixedDistanceFromCenter() {
+        for width: CGFloat in [375, 402, 440] {
+            let rect = Self.bubbleRect(containerWidth: width)
+            let x = DownTailBubble.tailCenterX(
+                in: rect,
+                radius: Self.radius,
+                tailWidth: Self.tailWidth,
+                tailCenterFraction: 0.9,
+                tailCenterOffset: 86,
+                horizontalInset: Self.inset
+            )
+            XCTAssertEqual(x, width / 2 + 86, accuracy: 0.0001, "width \(width)")
+        }
+    }
 }

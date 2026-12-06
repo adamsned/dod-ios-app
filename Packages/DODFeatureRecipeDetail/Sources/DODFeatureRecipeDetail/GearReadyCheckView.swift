@@ -42,8 +42,14 @@ struct GearReadyCheckView: View {
             }
             .navigationTitle("Gear Check")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) }
-                ToolbarItem(placement: .confirmationAction) { Button("Start Cooking", action: onStart) }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", action: onCancel)
+                        .accessibilityIdentifier(GearReadyCheckAccessibilityID.cancel)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Start Cooking", action: onStart)
+                        .accessibilityIdentifier(GearReadyCheckAccessibilityID.start)
+                }
             }
         }
     }

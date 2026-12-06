@@ -21,7 +21,7 @@ extension RecipeDetailView {
         ToolbarItem(placement: .primaryAction) {
             HStack(spacing: DODSpacing.md) {
                 // DUT-1386 — the "Summarize" button moved to a labeled link under
-                // the header (`+Summarize`); its sheet is still presented below.
+                // the header (`+Summarize`), with its summary as an inline card.
 
                 // DUT-1340 — a plain TAP saves/unsaves; press-and-hold opens a
                 // context menu with "Add to Collection", which loads the
@@ -109,22 +109,14 @@ extension RecipeDetailView {
                 }
                 .accessibilityLabel(viewModel.isDownloaded ? "Remove download" : "Download for offline use")
 
-                // DUT-1324 — the Share glyph opens the full iOS share sheet with a
-                // custom print-ready recipe PDF (see `RecipePDFRenderer`): Print,
-                // AirDrop, Messages, Mail, contacts, and any share extension. This
-                // replaces the old two-option `Menu` (Share Link / Share as Text).
-                // The PDF is built at tap time (it needs the hero image + the
-                // on-screen scaled/converted recipe), so a `Button` prepares it and
-                // drives a `.sheet` on the body rather than an upfront `ShareLink`.
+                // DUT-2945 — ONE Share glyph opens the app-styled Share menu
+                // (`RecipeShareMenuSheet`): the user picks WHAT to share (Recipe
+                // PDF, Photo Card, Table Tent Card, Pass It Down, Link), then the
+                // system share sheet picks WHERE. Replaces the separate Share
+                // (DUT-1324), QR tent card (DUT-977) and "Pass it down" (DUT-968)
+                // glyphs; see `RecipeDetailView+ShareMenu.swift`.
                 #if os(iOS)
-                Button {
-                    Task { await prepareRecipePDFShare() }
-                } label: {
-                    Image(systemName: "square.and.arrow.up")
-                        .toolbarGlyphChip(foreground: ToolbarGlyphForeground.neutral)
-                }
-                .disabled(viewModel.recipe == nil)
-                .accessibilityLabel("Share recipe")
+                shareMenuButton
                 #else
                 // macOS `swift test` slice: no UIKit share sheet — keep a plain
                 // URL ShareLink so the toolbar still compiles cross-platform.
@@ -136,29 +128,8 @@ extension RecipeDetailView {
                 .accessibilityLabel("Share recipe")
                 #endif
             }
-            // US-54 / T-932 — the summary sheet, driven off the view model's
-            // `summary` state (no extra @State on the body, which is already at
-            // the SwiftLint length cap). Attached to the toolbar content rather
-            // than `RecipeDetailView.body` for the same reason.
-            .sheet(isPresented: summaryPresented) {
-                SummarySheet(state: viewModel.summary) {
-                    viewModel.dismissSummary()
-                }
-            }
+            .legacyHandoffShareSheet($legacyHandoffText)  // DUT-968 (iOS-only)
         }
-    }
-
-    /// US-54 / T-932 — presents the summary sheet whenever ``summary`` leaves
-    /// `.idle`; dismissing it resets the state to `.idle`.
-    private var summaryPresented: Binding<Bool> {
-        Binding(
-            get: { viewModel.summary != .idle },
-            set: { presented in
-                if !presented {
-                    viewModel.dismissSummary()
-                }
-            }
-        )
     }
 
     // MARK: - Share as PDF (DUT-1324)
@@ -189,6 +160,13 @@ extension RecipeDetailView {
         } catch {
             // Best-effort: temp dir is writable in practice; if not, no sheet.
         }
+    }
+
+    /// DUT-977 — render the at-the-table QR tent card and present the share sheet over it.
+    func prepareTentCardShare() {
+        guard let recipe = viewModel.recipe else { return }
+        guard let fileURL = RecipeTentCardRenderer.writeFile(recipe: recipe, hostName: nil) else { return }
+        sharePDF = SharePDFItem(pdfURL: fileURL, linkURL: recipe.canonicalURL)
     }
 
     /// Pure PDF bytes for a recipe at the current servings/units. `static` +

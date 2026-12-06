@@ -2,7 +2,7 @@ import DODDesignSystem
 import SwiftUI
 
 /// Cook Mode's floating top controls (redesigned) — the back control and the
-/// ingredients button, overlaid on the immersive ``CookModeHero``'s blur strip
+/// ingredients button (DUT-2946: the Kids toggle and Campfire entry are gone), overlaid on the immersive ``CookModeHero``'s blur strip
 /// rather than sitting in a separate title bar.
 ///
 /// The title itself now lives ON the hero photo (see ``CookModeHero``), so this
@@ -27,9 +27,6 @@ extension CookModeView {
 
             Spacer()
 
-            // DUT-1392 — "Ask About This Recipe" moved from a sparkles button
-            // here to a labeled link under the recipe name (`askAboutRecipeLink`).
-
             // DUT-599 successor — ingredients moved off the transport's carrot
             // button up here so the transport's play/pause can sit dead-center.
             floatingButton(
@@ -47,9 +44,12 @@ extension CookModeView {
         .frame(maxWidth: .infinity, alignment: .top)
     }
 
-    /// A circular glyph button for the floating hero controls, backed by Liquid
-    /// Glass so it reads over any photo. A taller transparent frame gives the
-    /// 44pt HIG tap target without enlarging the 34pt glass circle.
+    /// A circular glyph button for the floating hero controls, backed by
+    /// dark-tinted Liquid Glass so it reads over any photo. DUT-2946 - the glyph
+    /// is white (was burnt orange, which got lost over warm food photos); the
+    /// dark glass keeps it legible over the light Flour step surface too. A
+    /// taller transparent frame gives the 44pt HIG tap target without enlarging
+    /// the 34pt glass circle.
     private func floatingButton(
         systemName: String,
         label: String,
@@ -58,7 +58,7 @@ extension CookModeView {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(DODColor.burntOrange)
+                .foregroundStyle(.white)
                 .frame(width: 34, height: 34)
                 .modifier(FloatingControlGlass())
                 .frame(width: 44, height: 44)
@@ -85,19 +85,26 @@ extension CookModeView {
     }
 }
 
-/// Liquid Glass background for the floating hero controls (iOS 26+). Falls back
-/// to a translucent black scrim circle on older OSes (the package deploys below
-/// iOS 26), keeping the glyphs legible over any photo either way.
+/// Dark Liquid Glass background for the floating hero controls (iOS 26+).
+/// DUT-2946 - the glass is tinted black and forced to its dark variant so the
+/// white glyphs keep their contrast in light mode, where plain `.regular` glass
+/// turns pale over the light step surface. Falls back to a translucent black
+/// scrim circle on older OSes (the package deploys below iOS 26).
 struct FloatingControlGlass: ViewModifier {
+    /// Black tint / scrim strength behind the white glyphs.
+    static let scrimOpacity = 0.45
+
     func body(content: Content) -> some View {
         #if os(iOS)
         if #available(iOS 26.0, *) {
-            content.glassEffect(.regular, in: Circle())
+            content
+                .glassEffect(.regular.tint(.black.opacity(Self.scrimOpacity)), in: Circle())
+                .environment(\.colorScheme, .dark)
         } else {
-            content.background(Circle().fill(.black.opacity(0.35)))
+            content.background(Circle().fill(.black.opacity(Self.scrimOpacity)))
         }
         #else
-        content.background(Circle().fill(.black.opacity(0.35)))
+        content.background(Circle().fill(.black.opacity(Self.scrimOpacity)))
         #endif
     }
 }

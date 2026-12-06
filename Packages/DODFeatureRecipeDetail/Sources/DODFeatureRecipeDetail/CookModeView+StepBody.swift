@@ -37,12 +37,20 @@ extension CookModeView {
                 .foregroundStyle(DODColor.label)
                 .lineSpacing(DODSpacing.xs)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityLabel("Step \(step.step). \(displayText)")
-            if let note = viewModel.trainingWheelsNote {
-                trainingWheelsCard(note)
-            }
+                .accessibilityLabel(
+                    Self.stepAccessibilityLabel(step: step.step, text: displayText)
+                )
+            // DUT-2946 — one compact coach card (live nudge or first-cook
+            // training wheels) directly under the instruction it coaches.
+            coachTipCard
         }
         .padding(.horizontal, DODSpacing.md)
+    }
+
+    /// DUT-2044 — VoiceOver label for a step. (DUT-2946 removed Cook With Kids,
+    /// so the old kid-badge prefix is gone.)
+    nonisolated static func stepAccessibilityLabel(step: Int, text: String) -> String {
+        "Step \(step). \(text)"
     }
 
     /// T-912 / DUT-551 — whether a step's text is about heat (drives the tool
@@ -105,11 +113,13 @@ extension CookModeView {
     /// the Cooking Journal (photo + caption). Hidden when no `onLogCook` sink
     /// is wired (e.g. previews / hosts that haven't opted in). Logging here
     /// records a real completed cook and counts toward rank — intentional.
+    /// DUT-987 — opens the Ready-to-Serve check first.
     @ViewBuilder
     private var logCookButton: some View {
         if onLogCook != nil {
             Button {
-                isJournalLogPresented = true
+                // DUT-987 — last-mile check first; it chains into the journal sheet on confirm.
+                isReadyToServePresented = true
             } label: {
                 // DUT-596 — skinnier/taller: a constrained centered width (not
                 // full-bleed) with extra vertical padding so the CTA reads as a
@@ -123,7 +133,7 @@ extension CookModeView {
             .tint(DODColor.accent)
             .padding(.top, DODSpacing.sm)
             .accessibilityIdentifier("cook-mode-log-cook")
-            .accessibilityLabel("Add this cook to your Cooking Journal")
+            .accessibilityLabel("Check it's ready to serve, then add this cook to your Cooking Journal")
         }
     }
 
@@ -176,22 +186,5 @@ extension CookModeView {
                 announce("Step \(step.step). \(convertedStepText(step.text))")
             }
         }
-    }
-
-    /// DUT-986 — first-cook-only reassurance + explicit checkpoint.
-    private func trainingWheelsCard(_ note: TrainingWheels.Note) -> some View {
-        VStack(alignment: .leading, spacing: DODSpacing.xs) {
-            Text(note.reassurance)
-                .dodFont(DODType.body)
-                .foregroundStyle(DODColor.label)
-            Text(note.checkpoint)
-                .dodFont(DODType.body)
-                .foregroundStyle(DODColor.labelSecondary)
-        }
-        .padding(DODSpacing.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(DODColor.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("cook-mode-training-wheels")
     }
 }

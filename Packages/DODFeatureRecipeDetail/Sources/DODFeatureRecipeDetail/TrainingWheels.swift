@@ -33,14 +33,14 @@ public enum TrainingWheels {
             return Note(
                 kind: kind,
                 reassurance:
-                    "Coal heat feels fiddly the first time — everyone fusses here. Close enough is fine; you can adjust as you go.",
+                    "Coal heat feels fiddly the first time. Everyone fusses here. Close enough is fine, and you can adjust as you go.",
                 checkpoint:
                     "Checkpoint: lid on, coals placed as described? Wait a few minutes before changing anything."
             )
         case .doneness:
             return Note(
                 kind: kind,
-                reassurance: "Trust your eyes and nose — this is the step where most first-timers worry too early.",
+                reassurance: "Trust your eyes and nose. This is the step where most first-timers worry too early.",
                 checkpoint:
                     "Checkpoint: check the doneness cue in this step. Not there yet? Put the lid back and look again in 5 minutes."
             )
