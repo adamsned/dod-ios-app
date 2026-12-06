@@ -38,8 +38,19 @@ extension CookModeView {
                 .lineSpacing(DODSpacing.xs)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityLabel(
-                    Self.stepAccessibilityLabel(step: step.step, text: displayText)
+                    Self.stepAccessibilityLabel(
+                        number: viewModel.currentStepIndex + 1,
+                        total: viewModel.stepCount,
+                        text: displayText
+                    )
                 )
+                .accessibilityHint(CookModeAccessibilityPhrasing.stepHint(isLastStep: viewModel.isOnLastStep))
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused($stepFocused)
+                .accessibilityAction(named: "Advance to next step") {
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { viewModel.goNext() }
+                }
+                .accessibilityAction(named: "Repeat this step") { viewModel.replayCurrentStep() }
             // DUT-2946 — one compact coach card (live nudge or first-cook
             // training wheels) directly under the instruction it coaches.
             coachTipCard
@@ -47,10 +58,10 @@ extension CookModeView {
         .padding(.horizontal, DODSpacing.md)
     }
 
-    /// DUT-2044 — VoiceOver label for a step. (DUT-2946 removed Cook With Kids,
-    /// so the old kid-badge prefix is gone.)
-    nonisolated static func stepAccessibilityLabel(step: Int, text: String) -> String {
-        "Step \(step). \(text)"
+    /// DUT-116 — VoiceOver label for a step, numbered by position like the
+    /// progress footer.
+    nonisolated static func stepAccessibilityLabel(number: Int, total: Int, text: String) -> String {
+        CookModeAccessibilityPhrasing.stepLabel(number: number, total: total, text: text)
     }
 
     /// T-912 / DUT-551 — whether a step's text is about heat (drives the tool
@@ -180,11 +191,14 @@ extension CookModeView {
         if viewModel.isFinished {
             announce(viewModel.isVoiceModeEnabled ? "Done" : "All done. Tap Finish to leave Cook Mode.")
         } else if let step = viewModel.currentStep {
-            if viewModel.isVoiceModeEnabled {
-                announce("Step \(step.step)")
-            } else {
-                announce("Step \(step.step). \(convertedStepText(step.text))")
-            }
+            announce(
+                CookModeAccessibilityPhrasing.stepChangeAnnouncement(
+                    number: viewModel.currentStepIndex + 1,
+                    total: viewModel.stepCount,
+                    text: convertedStepText(step.text),
+                    voiceModeOn: viewModel.isVoiceModeEnabled
+                )
+            )
         }
     }
 }
