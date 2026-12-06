@@ -42,12 +42,15 @@ extension RecipeDetailView {
     }
 
     /// DUT-1559 — the solo first-cook gear check; "Start" opens Cook Mode.
+    /// DUT-2965 — like the pep talk, Start only records the request and closes
+    /// the sheet; the sheet's onDismiss (`pepTalkDidDismiss()`) opens Cook Mode
+    /// once the sheet is gone, so the cover is never presented mid-dismissal.
     var gearCheckSheet: some View {
         GearReadyCheckView(
             equipment: viewModel.recipe?.equipment ?? [],
             onStart: {
+                viewModel.pepTalkStartRequested = true
                 isGearCheckPresented = false
-                isCookModePresented = true
             },
             onCancel: { isGearCheckPresented = false }
         )
@@ -81,7 +84,8 @@ extension RecipeDetailView {
         }
     }
 
-    /// Called from the pep talk cover's onDismiss: open Cook Mode only if the user tapped Start.
+    /// Called from the pep talk cover's and the gear check sheet's onDismiss (DUT-2965): open Cook Mode
+    /// only if the user tapped Start.
     func pepTalkDidDismiss() {
         guard viewModel.pepTalkStartRequested else { return }
         viewModel.pepTalkStartRequested = false
