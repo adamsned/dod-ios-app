@@ -23,6 +23,8 @@ enum E2EFixtures {
         let steps: [String]
         let categoryID: Int
         let categoryName: String
+        /// DUT-2965 — WPRM equipment names; non-empty makes Cook Mode open the Gear Check sheet first.
+        var equipment: [String] = []
     }
 
     /// A WP post whose detail HTML carries NO `@type: Recipe` JSON-LD, so
@@ -103,7 +105,8 @@ enum E2EFixtures {
                 "Dot with butter and bake 40 minutes.",
             ],
             categoryID: 11,
-            categoryName: "Mains"
+            categoryName: "Mains",
+            equipment: ["12-inch Dutch oven", "Lid lifter"]
         ),
     ]
 
@@ -201,9 +204,21 @@ enum E2EFixtures {
         let html = """
             <!doctype html><html><head><title>\(recipe.title)</title>
             <script type="application/ld+json">\(jsonString)</script>
-            </head><body><h1>\(recipe.title)</h1><p>\(recipe.excerpt)</p></body></html>
+            </head><body><h1>\(recipe.title)</h1><p>\(recipe.excerpt)</p>
+            \(equipmentCardHTML(recipe.equipment))</body></html>
             """
         return Data(html.utf8)
+    }
+
+    /// DUT-2965 — a minimal WP Recipe Maker card carrying only the equipment
+    /// list, so `WPRMRecipeCardParser` gives the recipe equipment and its Cook
+    /// Mode CTA opens the Gear Check sheet first. No equipment → no card at all.
+    static func equipmentCardHTML(_ equipment: [String]) -> String {
+        guard !equipment.isEmpty else { return "" }
+        let items = equipment.map { name in
+            #"<li class="wprm-recipe-equipment-item"><div class="wprm-recipe-equipment-name">\#(name)</div></li>"#
+        }
+        return #"<div class="wprm-recipe-container"><ul>"# + items.joined() + "</ul></div>"
     }
 
     // MARK: - Article detail HTML (no JSON-LD — forces article classification)
