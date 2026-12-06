@@ -7,10 +7,8 @@ import Testing
 @Suite("SyncedMealPlanEntry (DUT-103)")
 struct SyncedMealPlanEntryTests {
     @Test func roundTripsInMemory() throws {
-        let container = try ModelContainer(
-            for: SyncedMealPlanEntry.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
+        // The app's own (V8) container: a one-model container beside it in the same process can mis-route inserts.
+        let container = try RecipeStore.inMemoryContainer()
         let context = ModelContext(container)
         context.insert(
             SyncedMealPlanEntry(recipeID: 42, recipeTitle: "Stew", day: .now, slotRaw: "lunch")

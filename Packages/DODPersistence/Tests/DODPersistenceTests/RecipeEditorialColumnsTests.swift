@@ -77,15 +77,15 @@ import Testing
         // current schema is exactly what this test means by "through the plan".
         func open() throws -> ModelContainer {
             try ModelContainer(
-                for: Schema(SchemaV7.models),
+                for: Schema(SchemaV8.models),
                 migrationPlan: MigrationPlan.self,
                 configurations: ModelConfiguration(
-                    schema: Schema(SchemaV7.localModels),
+                    schema: Schema(SchemaV8.localModels),
                     url: defaultStoreURL,
                     cloudKitDatabase: .none
                 ),
                 ModelConfiguration(
-                    schema: Schema(SchemaV7.syncedModels),
+                    schema: Schema(SchemaV8.syncedModels),
                     url: syncedStoreURL,
                     cloudKitDatabase: .none
                 )
