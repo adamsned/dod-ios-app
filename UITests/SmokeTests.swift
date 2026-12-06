@@ -446,21 +446,25 @@ final class SmokeTests: XCTestCase {
         )
         cookMode.tap()
 
-        // DUT-985: with an empty journal, Cook Mode opens on a one-time pep talk.
+        // DUT-2965: a live recipe that lists equipment opens the Gear Check sheet
+        // first (DUT-984); DUT-985's one-time pep talk may show instead.
+        let gearStart = app.buttons["gear-check-start"]
+        if gearStart.waitForExistence(timeout: 3) { gearStart.tap() }
         let startCooking = app.buttons["cook-pep-talk-start"]
-        if startCooking.waitForExistence(timeout: 3) { startCooking.tap() }
+        if startCooking.waitForExistence(timeout: 2) { startCooking.tap() }
 
-        // Step 3: full-screen cover with "Step 1 of M" — AC-7.2.
-        let stepOnePredicate = NSPredicate(format: "label BEGINSWITH 'Step 1 of'")
-        let stepOne = app.staticTexts.matching(stepOnePredicate).firstMatch
+        // Step 3: Cook Mode opens on step 1 — AC-7.2. Find the counter by its
+        // `cook-mode-step-counter` identifier, as the E2E journey does.
+        let counter = app.staticTexts["cook-mode-step-counter"]
+        XCTAssertTrue(counter.waitForExistence(timeout: 8), "Cook Mode should show its step counter")
+        let stepOneLabel = counter.label
         XCTAssertTrue(
-            stepOne.waitForExistence(timeout: 5),
-            "Cook Mode should render 'Step 1 of M' in the top bar"
+            stepOneLabel.hasPrefix("Step 1 of"),
+            "Cook Mode should open on 'Step 1 of M', got '\(stepOneLabel)'"
         )
 
         // Step 4: tap Next, expect step counter to advance to "Step 2 of M".
         // Some recipes have only one step — guard so the test doesn't flake.
-        let stepOneLabel = stepOne.label
         if let total = Self.totalStepsCount(from: stepOneLabel), total >= 2 {
             // The advance control was renamed "Next" → "Next Step"; query the
             // stable `cook-mode-next` identifier.
