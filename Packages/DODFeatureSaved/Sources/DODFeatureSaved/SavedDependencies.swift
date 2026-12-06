@@ -1,6 +1,7 @@
 import DODDomain
 import DODNetworking
 import DODPersistence
+import DODSupport
 import Foundation
 
 public protocol SavedDependencies: Sendable {
@@ -33,6 +34,12 @@ public protocol SavedDependencies: Sendable {
     /// so its "Downloaded" badge clears. Default no-op; the live wiring routes
     /// to ``RecipeStore/removeDownload(id:)``. The recipe stays saved.
     func removeDownload(id: Int) async throws
+    /// DUT-131 — (ready, total) saved recipes available offline. Default `(0, 0)`.
+    func offlineSyncStatus() async throws -> OfflineSyncStatus
+    /// DUT-131 — download every saved recipe not yet downloaded; returns how many. Default `0`.
+    func downloadAllSaved() async throws -> Int
+    /// DUT-131 — the "Keep saved recipes available offline" preference. Default `false`.
+    func keepSavedOffline() async -> Bool
     // DUT-421 — the former `preDownloadImages(forRecipeID:urls:)` (AC-5.2's
     // declared pre-download path) is deleted: it had ZERO production call
     // sites, so the offline-hero guarantee it claimed to own was actually
@@ -147,10 +154,31 @@ extension SavedDependencies {
     /// when a test exercises the offline warning. T-778 / DUT-84.
     public func isOnline() async -> Bool { true }
 
+    /// DUT-131 defaults so fakes keep compiling: nothing saved or downloaded, preference off.
+    public func offlineSyncStatus() async throws -> OfflineSyncStatus { .init(ready: 0, total: 0) }
+    public func downloadAllSaved() async throws -> Int { 0 }
+    public func keepSavedOffline() async -> Bool { false }
+
     /// Default: identity — return the recipe unchanged so fake conformers
     /// (previews/tests) don't need to model the fetch+parse path (DUT-487).
     /// The live wiring (``LiveSavedDependencies``) overrides this to hydrate.
     public func recipeWithIngredients(_ recipe: Recipe) async -> Recipe { recipe }
+}
+
+/// DUT-131 — how many saved recipes are fully available offline, for the global
+/// "12 of 14 saved recipes ready offline" indicator.
+public struct OfflineSyncStatus: Sendable, Equatable {
+    public let ready: Int
+    public let total: Int
+
+    public init(ready: Int, total: Int) {
+        self.ready = ready
+        self.total = total
+    }
+
+    /// True when nothing is pending (an empty saved set counts as complete).
+    public var isComplete: Bool { ready >= total }
+    public var label: String { "\(ready) of \(total) saved recipes ready offline" }
 }
 
 public struct LiveSavedDependencies: SavedDependencies {
@@ -227,6 +255,48 @@ public struct LiveSavedDependencies: SavedDependencies {
 
     public func isOnline() async -> Bool {
         await monitor.isOnline
+    }
+
+    /// DUT-131 — "ready" = saved AND explicitly downloaded.
+    public func offlineSyncStatus() async throws -> OfflineSyncStatus {
+        let saved = try await store.savedRecipeIDs()
+        let pending = try await store.savedRecipeIDsPendingDownload()
+        return OfflineSyncStatus(ready: saved.count - pending.count, total: saved.count)
+    }
+
+    /// DUT-131 — "Download all now": pin each pending saved recipe and cache its hero, the same
+    /// way `LiveRecipeDetailDependencies.downloadForOffline` does. Offline it does nothing.
+    public func downloadAllSaved() async throws -> Int {
+        guard await monitor.isOnline else { return 0 }
+        let pending = try await store.savedRecipeIDsPendingDownload()
+        var done = 0
+        for id in pending {
+            guard let recipe = try await store.recipe(id: id) else { continue }
+            try await store.markDownloaded(id: id)
+            await cacheHeroImages(for: recipe)
+            done += 1
+        }
+        return done
+    }
+
+    public func keepSavedOffline() async -> Bool {
+        OfflineSettings().keepSavedRecipesOffline
+    }
+
+    /// Best-effort hero cache pinned to the recipe; failures are logged, the download pin
+    /// already landed. Also caches the SMALL URL the saved widget reads (DUT-418).
+    private func cacheHeroImages(for recipe: Recipe) async {
+        guard let url = recipe.heroImageLargeURL ?? recipe.heroImage else { return }
+        do {
+            let bytes = try await imageLoader.data(for: url)
+            try await store.cacheImage(url: url, bytes: bytes, pinnedToSavedRecipeID: recipe.id)
+            if let small = recipe.heroImage, small != url {
+                let smallBytes = (try? await imageLoader.data(for: small)) ?? bytes
+                try? await store.cacheImage(url: small, bytes: smallBytes, pinnedToSavedRecipeID: recipe.id)
+            }
+        } catch {
+            DODLog.network.error("download-all hero image failed: \(String(describing: error))")
+        }
     }
 
     /// DUT-487 — hydrate a saved recipe's ingredients so the Shopping List can
