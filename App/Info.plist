@@ -61,8 +61,15 @@
 	<true/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Dutch Oven Daddy connects to your Bluetooth thermometer probe to show live temperatures while you cook.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_dod-firecircle._tcp</string>
+		<string>_dod-firecircle._udp</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Take a photo to share your cook or to get cooking help from Dutch Oven Daddy.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Fire Circle shares your cook timers with nearby phones, no internet needed.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Dutch Oven Daddy uses your approximate location to fill in local weather conditions for the Heat Coach.</string>
 	<key>NSSupportsLiveActivities</key>
