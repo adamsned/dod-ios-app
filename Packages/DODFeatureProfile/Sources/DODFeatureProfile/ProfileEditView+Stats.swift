@@ -28,6 +28,9 @@ extension ProfileEditView {
                 if statsHooks?.viewCookingJournal != nil {
                     journalLink
                 }
+                if let loadCookLog = statsHooks?.loadCookLog {
+                    CookingWrappedLink(loadCookLog: loadCookLog)
+                }
             } header: {
                 Text("Cooking Journal")
                     .dodFont(DODType.caption)
