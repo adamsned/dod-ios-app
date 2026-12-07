@@ -1,5 +1,6 @@
 import DODDesignSystem
 import DODFeatureFeed
+import DODFeatureSaved
 import DODIntelligence
 import SwiftUI
 
@@ -84,6 +85,25 @@ extension CookingToolsHubView {
                         action: action
                     )
                 }
+
+                // DUT-1009 — fridge photo -> saved recipes you can make; hidden
+                // unless the on-device model reads photos (same gate pattern as above).
+                FridgeFinderEntry(
+                    intelligence: dependencies.intelligenceService(),
+                    loadRecipes: { [saved = dependencies.savedDependencies()] in
+                        (try? await saved.savedRecipes()) ?? []
+                    },
+                    card: { action in
+                        toolCard(
+                            icon: "refrigerator.fill",
+                            title: "What Can I Cook Tonight?",
+                            description: "Snap your fridge and see which of your saved recipes you can make. "
+                                + "Runs on your device.",
+                            accessibilityID: "hub-fridge-finder",
+                            action: action
+                        )
+                    }
+                )
 
                 toolCard(
                     icon: "bag.fill",
