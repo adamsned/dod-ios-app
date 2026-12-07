@@ -35,9 +35,6 @@ struct CookingWrappedLink: View {
             NavigationStack {
                 CookingWrappedView(cards: cards ?? [])
                     .navigationTitle("Your Cooking Wrapped")
-                    #if os(iOS)
-                    .navigationBarTitleDisplayMode(.inline)
-                    #endif
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
                             Button("Done") { cards = nil }
