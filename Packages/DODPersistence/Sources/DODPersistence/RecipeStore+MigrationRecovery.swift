@@ -228,7 +228,7 @@ extension RecipeStore {
             cloudKitSyncOptIn(in: defaults) && backfillDidComplete(in: defaults)
         resetOnDiskStores(includingSyncedStore: mirrorConfirmed)
         return try ModelContainer(
-            for: Schema(SchemaV7.models),
+            for: Schema(SchemaV8.models),
             migrationPlan: MigrationPlan.self,
             configurations: localCacheConfiguration(inMemory: false),
             syncedSavedConfiguration(inMemory: false, cloudKit: false)

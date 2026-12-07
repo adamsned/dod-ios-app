@@ -151,7 +151,7 @@ extension RecipeStore {
         inMemory: Bool = false,
         cloudKitAvailable: Bool = cloudKitMirroringAvailable
     ) throws -> ContainerBuildResult {
-        let schema = Schema(SchemaV7.models)
+        let schema = Schema(SchemaV8.models)
         // DUT-35: the six cache models are local-only; ONLY `SyncedSavedRecipe`
         // is a CloudKit-mirror candidate. Both stores live in the same
         // container, so the `@ModelActor`'s single `ModelContext` reaches both.
@@ -228,7 +228,7 @@ extension RecipeStore {
     /// the fresh recovery container with the same local layout.
     static func localCacheConfiguration(inMemory: Bool) -> ModelConfiguration {
         ModelConfiguration(
-            schema: Schema(SchemaV7.localModels),
+            schema: Schema(SchemaV8.localModels),
             isStoredInMemoryOnly: inMemory,
             cloudKitDatabase: .none
         )
@@ -258,7 +258,7 @@ extension RecipeStore {
         let useCloudKit = cloudKit && !inMemory
         return ModelConfiguration(
             "SyncedSaved",
-            schema: Schema(SchemaV7.syncedModels),
+            schema: Schema(SchemaV8.syncedModels),
             isStoredInMemoryOnly: inMemory,
             cloudKitDatabase: useCloudKit ? .private(cloudKitContainerIdentifier) : .none
         )
@@ -343,7 +343,7 @@ extension RecipeStore {
         // reaches this via the `-DODUseInMemoryStore` UI-test hook in
         // `AppDependencies`; the L1 suite reaches it directly.
         try ModelContainer(
-            for: Schema(SchemaV7.models),
+            for: Schema(SchemaV8.models),
             configurations: localCacheConfiguration(inMemory: true),
             syncedSavedConfiguration(inMemory: true, cloudKit: false)
         )

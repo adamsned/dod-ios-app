@@ -77,15 +77,15 @@ import Testing
         // current schema is exactly what this test means by "through the plan".
         func open() throws -> ModelContainer {
             try ModelContainer(
-                for: Schema(SchemaV7.models),
+                for: Schema(SchemaV8.models),
                 migrationPlan: MigrationPlan.self,
                 configurations: ModelConfiguration(
-                    schema: Schema(SchemaV7.localModels),
+                    schema: Schema(SchemaV8.localModels),
                     url: defaultStoreURL,
                     cloudKitDatabase: .none
                 ),
                 ModelConfiguration(
-                    schema: Schema(SchemaV7.syncedModels),
+                    schema: Schema(SchemaV8.syncedModels),
                     url: syncedStoreURL,
                     cloudKitDatabase: .none
                 )
@@ -191,5 +191,45 @@ import Testing
         #expect(read.recipeCuisine == ["American"])
         #expect(read.suitableForDiet == ["https://schema.org/LowFatDiet"])
         #expect(read.author == "Chef Ned")
+    }
+
+    @Test func tagsJSONColumnRoundTripsAndDefaultsToNil() throws {
+        let container = try RecipeStore.inMemoryContainer()
+        let context = ModelContext(container)
+        let blob = Data("{}".utf8)
+        context.insert(
+            CachedRecipe(
+                id: 71,
+                slug: "a",
+                title: "A",
+                excerptText: "",
+                canonicalURLString: "https://example.com/71",
+                publishedAt: .distantPast,
+                tagsJSON: blob
+            )
+        )
+        context.insert(
+            CachedRecipe(
+                id: 72,
+                slug: "b",
+                title: "B",
+                excerptText: "",
+                canonicalURLString: "https://example.com/72",
+                publishedAt: .distantPast
+            )
+        )
+        try context.save()
+        let withTags = try #require(
+            try context.fetch(
+                FetchDescriptor<CachedRecipe>(predicate: #Predicate { $0.id == 71 })
+            ).first
+        )
+        let without = try #require(
+            try context.fetch(
+                FetchDescriptor<CachedRecipe>(predicate: #Predicate { $0.id == 72 })
+            ).first
+        )
+        #expect(withTags.tagsJSON == blob)
+        #expect(without.tagsJSON == nil)
     }
 }

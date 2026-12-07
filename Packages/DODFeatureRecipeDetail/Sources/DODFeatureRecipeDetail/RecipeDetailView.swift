@@ -129,6 +129,8 @@ public struct RecipeDetailView: View {
     /// DUT-1324 — non-nil drives the PDF share sheet; set by the toolbar.
     @State var sharePDF: SharePDFItem?
     @State var legacyHandoffText: String?  // DUT-968 — drives the "Pass it down" sheet
+    /// DUT-2945 — the Share menu (pick WHAT) chained into the system share sheet.
+    @State var shareMenu = RecipeShareMenuState()
 
     /// DUT-1340 — drives the "Add to Collection" picker from the bookmark's
     /// press-and-hold menu. `internal` so the `+Toolbar` extension flips it.
@@ -195,7 +197,8 @@ public struct RecipeDetailView: View {
             content: { pepTalkCover }
         )
         #endif
-        .sheet(isPresented: $isGearCheckPresented) { gearCheckSheet }  // DUT-1559 (see +CookModeCover)
+        // DUT-1559 (see +CookModeCover); DUT-2978 — onDismiss lets Cook Mode open after the sheet closes
+        .sheet(isPresented: $isGearCheckPresented, onDismiss: { pepTalkDidDismiss() }, content: { gearCheckSheet })
         // DUT-535 — the ingredient-selection sheet. Presented when the toolbar
         // `cart.badge.plus` is tapped (see `RecipeDetailView+Toolbar.swift`),
         // built by the App-injected `addToShoppingListSheet` closure (the sheet
@@ -207,6 +210,7 @@ public struct RecipeDetailView: View {
             }
         }
         .recipePDFShareSheet($sharePDF)  // DUT-1324 (iOS-only; see +Toolbar)
+        .recipeShareMenu($shareMenu, options: shareMenuOptions) { shareMenuDidDismiss() }  // DUT-2945
         // DUT-1340 — long-press bookmark's "Add to Collection" picker (see +Toolbar).
         .recipeCollectionPickerSheet(isPresented: $showCollectionPicker, viewModel: viewModel)
         .task {
@@ -243,15 +247,13 @@ public struct RecipeDetailView: View {
                 Task { await viewModel.retryLoad() }
             }
         case .ready:
-            readyBody.overlay(alignment: .top) {
-                AvailabilityBadge(Self.availability(isDownloaded: viewModel.isDownloaded)).padding(DODSpacing.sm)
-            }
+            readyBody
         // US-37 / CL-63 / AC-37.3 (T-640): article rendering branch.
         // Posts that lack parseable JSON-LD but have an extractable HTML
         // body render via `ArticleDetailView` with the carried `Recipe`
         // (kind == .article, populated `articleBodyHTML`).
         case .article(let article):
-            ArticleDetailView(recipe: article, onSummarize: summarizeAction)
+            ArticleDetailView(recipe: article, summary: summaryHeaderModel)
         }
     }
 
@@ -393,8 +395,4 @@ public struct RecipeDetailView: View {
     //
     // `handleLoadStateChange(_:)` lives in
     // `RecipeDetailView+LoadStateChange.swift` for the same reason.
-
-    nonisolated static func availability(isDownloaded: Bool) -> OfflineAvailability {
-        isDownloaded ? .worksOffline : .needsNetwork
-    }
 }

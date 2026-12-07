@@ -318,14 +318,16 @@ struct MigrationV3Tests {
         // DUT-104 then adds SchemaV6 (the additive local-only `CachedCookLogEntry`
         // cook journal) with a lightweight V5 -> V6 stage. DUT-105 adds SchemaV7
         // (the additive synced `SyncedRecipeCollection` collections model) with a
-        // lightweight V6 -> V7 stage. The plan is therefore V1, V2, V3, V5, V6, V7
-        // with V1->V2, V2->V3, V3->V5, V5->V6, V6->V7 stages; the phantom V4 stays
-        // out of the chain (existing stores carry the V3/V4 fingerprint and land
-        // on V5 with one additive entity).
+        // lightweight V6 -> V7 stage. DUT-2025 / DUT-1562 add SchemaV8 (local
+        // `CachedGatheringRecord` + synced `SyncedMealPlanEntry`) with a
+        // lightweight V7 -> V8 stage. The plan is therefore V1, V2, V3, V5, V6,
+        // V7, V8 with V1->V2, V2->V3, V3->V5, V5->V6, V6->V7, V7->V8 stages; the
+        // phantom V4 stays out of the chain (existing stores carry the V3/V4
+        // fingerprint and land on V5 with one additive entity).
         let schemas = MigrationPlan.schemas
-        #expect(schemas.count == 6, "V1, V2, V3, V5, V6, V7 — phantom V4 intentionally absent")
+        #expect(schemas.count == 7, "V1, V2, V3, V5, V6, V7, V8 — phantom V4 intentionally absent")
         let stages = MigrationPlan.stages
-        #expect(stages.count == 5, "V1→V2, V2→V3, V3→V5, V5→V6, V6→V7 — phantom V4 skipped")
+        #expect(stages.count == 6, "V1→V2, V2→V3, V3→V5, V5→V6, V6→V7, V7→V8 — phantom V4 skipped")
     }
 }
 
