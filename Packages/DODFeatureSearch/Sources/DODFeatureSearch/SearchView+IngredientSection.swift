@@ -102,6 +102,7 @@ extension SearchView {
                 .recipeCardTap { onSelect(item) }
                 .recipeCardContextMenu(
                     isSaved: viewModel.savedRecipeIDs.contains(item.id),
+                    shareURL: item.canonicalURL,  // DUT-2923
                     onToggle: {
                         // DUT-629 — optimistic flip, re-inverted on write failure.
                         viewModel.applyOptimisticSaveToggle(id: item.id)
@@ -133,6 +134,7 @@ extension SearchView {
                 .recipeCardTap { onSelect(item) }
                 .recipeCardContextMenu(
                     isSaved: viewModel.savedRecipeIDs.contains(item.id),
+                    shareURL: item.canonicalURL,  // DUT-2923
                     onToggle: {
                         // DUT-629 — optimistic flip, re-inverted on write failure.
                         viewModel.applyOptimisticSaveToggle(id: item.id)
@@ -175,6 +177,7 @@ extension SearchView {
                 .recipeCardTap { onSelect(item) }
                 .recipeCardContextMenu(
                     isSaved: viewModel.savedRecipeIDs.contains(item.id),
+                    shareURL: item.canonicalURL,  // DUT-2923
                     onToggle: {
                         // DUT-629 — optimistic flip, re-inverted on write failure.
                         viewModel.applyOptimisticSaveToggle(id: item.id)
@@ -215,6 +218,7 @@ extension SearchView {
                 .recipeCardTap { onSelect(item) }
                 .recipeCardContextMenu(
                     isSaved: viewModel.savedRecipeIDs.contains(item.id),
+                    shareURL: item.canonicalURL,  // DUT-2923
                     onToggle: {
                         // DUT-629 — optimistic flip, re-inverted on write failure.
                         viewModel.applyOptimisticSaveToggle(id: item.id)

@@ -37,8 +37,8 @@ public final class ProbeSession {
         reading = probeReading
         guard let alert = evaluator?.evaluate(probeReading) else { return }
         switch alert {
-        case .nearTarget: bannerText = "Almost there — \(Int(probeReading.internalF))°F"
-        case .targetReached: bannerText = "Target reached — \(Int(probeReading.internalF))°F"
+        case .nearTarget: bannerText = "Almost there: \(Int(probeReading.internalF))°F"
+        case .targetReached: bannerText = "Target reached: \(Int(probeReading.internalF))°F"
         }
         onAlert?(alert)
     }

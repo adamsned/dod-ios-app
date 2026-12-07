@@ -180,7 +180,7 @@ public struct CategoryRecipesView: View {
             .recipeCardTap { onSelect(item) }
             // T-765 / CL-162 (DUT-71) — state-aware Save/Unsave from the
             // viewmodel-owned saved-id set; optimistic flip on toggle.
-            .recipeCardContextMenu(isSaved: viewModel.savedRecipeIDs.contains(item.id)) {
+            .recipeCardContextMenu(isSaved: viewModel.savedRecipeIDs.contains(item.id), shareURL: item.canonicalURL) {
                 // DUT-629 — optimistic flip, re-inverted on write failure.
                 viewModel.applyOptimisticSaveToggle(id: item.id)
                 onSave?(item) { didSave in

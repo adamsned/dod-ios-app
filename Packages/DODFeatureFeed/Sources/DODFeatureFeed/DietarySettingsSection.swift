@@ -68,5 +68,15 @@ public struct DietarySettingsSection: View {
                 )
             }
         }
+
+        Section {
+            Toggle(
+                "Only show recipes that fit my preferences",
+                isOn: Binding(
+                    get: { model.profile.onlyShowFitting },
+                    set: { model.setOnlyShowFitting($0) }
+                )
+            )
+        }
     }
 }

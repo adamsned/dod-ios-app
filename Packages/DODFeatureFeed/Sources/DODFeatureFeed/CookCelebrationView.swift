@@ -45,6 +45,8 @@ public struct CookCelebrationView: View {
     /// `Snackbar` appear-trigger pattern). Graduating the First Cookout path is
     /// the app's emotional peak, so the moment should be *felt*, not just seen.
     @State private var appearTick = 0
+    /// DUT-971 — swaps the sheet to the "wipe, oil, done" pan-care coach.
+    @State private var showsPanCare = false
 
     public init(celebration: CookCelebration, onDismiss: @escaping () -> Void) {
         self.celebration = celebration
@@ -52,6 +54,20 @@ public struct CookCelebrationView: View {
     }
 
     public var body: some View {
+        if showsPanCare {
+            PanCareCoachView(
+                onLogCare: {
+                    PanCareStore().logCare(at: Date())
+                    onDismiss()
+                },
+                onSkip: onDismiss
+            )
+        } else {
+            celebrationBody
+        }
+    }
+
+    private var celebrationBody: some View {
         VStack(spacing: DODSpacing.md) {
             Spacer()
             // The celebratory message — combined into a single VO element so it
@@ -81,6 +97,8 @@ public struct CookCelebrationView: View {
             Button(buttonTitle) { onDismiss() }
                 .dodProminentButton()
                 .tint(DODColor.burntOrange)
+            Button("Quick pan care") { showsPanCare = true }
+                .accessibilityIdentifier("dod.celebration.panCare")
         }
         .padding(DODSpacing.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

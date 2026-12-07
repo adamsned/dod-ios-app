@@ -18,6 +18,8 @@ public final class SavedViewModel {
     /// hydrated alongside `recipes` in ``refresh()``. ``SavedView`` checks
     /// membership to render the "Downloaded" badge on saved + downloaded cards.
     public private(set) var downloadedIDs: Set<Int> = []
+    public internal(set) var offlineSyncStatus = OfflineSyncStatus(ready: 0, total: 0)
+    public internal(set) var isDownloadingAll = false
     /// DUT-1339 — ids of saved recipes that read as a dessert, hydrated
     /// alongside `recipes` in ``refresh()``. The "Desserts" filter chip narrows
     /// to these. Computed from each recipe's own category signals in the store

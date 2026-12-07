@@ -143,6 +143,11 @@ public protocol DODIntelligenceService: Sendable {
     /// unavailable, the line is blank, the model errors, or a guardrail rejects
     /// it; callers then keep the heuristic `IngredientLineParser` result.
     func parseIngredient(_ line: String) async -> IngredientParse?
+
+    /// DUT-1032 — turn the onboarding intake exchanges into a typed ``CookIntakeProfile``.
+    /// Declared here (not only in the extension) so calls through `any DODIntelligenceService`
+    /// dispatch to the conformer's implementation instead of the `nil` default (DUT-2949).
+    func extractIntakeProfile(from answers: [IntakeAnswer]) async -> CookIntakeProfile?
 }
 
 extension DODIntelligenceService {

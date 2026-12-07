@@ -61,6 +61,8 @@ public struct FeedView: View {
     /// the Feed path (mirrors `onOpenSettings`). Optional
     /// so tests / previews can omit it — nil renders no search button.
     public let onOpenSearch: (() -> Void)?
+    /// DUT-2923 — the card context menu's "Start Cooking": opens the recipe already in Cook Mode. nil hides the item.
+    public let onStartCooking: ((RecipeListItem, [RecipeListItem]) -> Void)?
 
     /// Daddy Mode (Phase 1, cosmetic) — whether the signed-in user is the app
     /// owner, resolved once on appear (avoids a Keychain read per body
@@ -69,6 +71,8 @@ public struct FeedView: View {
     @State private var isOwnerComposer = false
     /// DUT-117 — Recipe of the Day shelf model. nil (default) renders no card.
     @State private var recipeOfTheDay: RecipeOfTheDayModel?
+    /// DUT-972 — the weekly cook streak, loaded from the cook log; nil hides the card.
+    @State var streakStatus: StreakNudge.Status?
     /// ⚠️ DEV DEBUG (strip before public release — see DevDebug.swift) — the
     /// Settings "Dev Debug" toggle force-shows this owner UI for design review.
     @AppStorage(DevDebug.forceShowOwnerUIKey) private var devForceShowOwnerUI = false
@@ -82,6 +86,7 @@ public struct FeedView: View {
         openShoppingList: (() -> Void)? = nil,
         onOpenSettings: (() -> Void)? = nil,
         onOpenSearch: (() -> Void)? = nil,
+        onStartCooking: ((RecipeListItem, [RecipeListItem]) -> Void)? = nil,
         recipeOfTheDay: RecipeOfTheDayModel? = nil
     ) {
         _viewModel = State(initialValue: viewModel)
@@ -90,6 +95,7 @@ public struct FeedView: View {
         self.openShoppingList = openShoppingList
         self.onOpenSettings = onOpenSettings
         self.onOpenSearch = onOpenSearch
+        self.onStartCooking = onStartCooking
         _recipeOfTheDay = State(initialValue: recipeOfTheDay)
     }
 
@@ -139,6 +145,7 @@ public struct FeedView: View {
         // placeholder sheet (owner-only; the button that sets this is gated).
         .sheet(isPresented: $showingComposeSheet) { ComposePlaceholderView() }
         .task { await viewModel.onAppear() }
+        .task { await loadStreak() }
         // DUT-527 — `refreshAndAnnounce` runs the pull-to-refresh, then posts a
         // VoiceOver completion + result-count announcement (see FeedView+Helpers).
         .refreshable { await refreshAndAnnounce() }
@@ -323,6 +330,7 @@ public struct FeedView: View {
                 .padding(.top, DODSpacing.md)
                 .onAppear { recipeOfTheDay.recordImpressionIfNeeded() }
             }
+            streakCard
             Group {
                 switch layout {
                 case .gallery:

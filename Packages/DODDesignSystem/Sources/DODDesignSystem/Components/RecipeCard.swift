@@ -289,10 +289,12 @@ extension View {
     public func recipeCardContextMenu(
         isSaved: Bool,
         isDownloaded: Bool = false,
+        shareURL: URL? = nil,
         onToggle: @escaping () -> Void,
         onRemoveDownload: (() -> Void)? = nil,
         onAddToShoppingList: (() -> Void)? = nil,
-        onAddToCollection: (() -> Void)? = nil
+        onAddToCollection: (() -> Void)? = nil,
+        onStartCooking: (() -> Void)? = nil
     ) -> some View {
         self.contextMenu {
             Button(action: onToggle) {
@@ -300,6 +302,20 @@ extension View {
                     isSaved ? "Unsave" : "Save",
                     systemImage: isSaved ? "bookmark" : "bookmark.fill"
                 )
+            }
+            // DUT-2923 — Share the recipe's page from a right-click / long-press.
+            if let shareURL {
+                ShareLink(item: shareURL) {
+                    Label("Share", systemImage: "square.and.arrow.up")
+                }
+                .accessibilityIdentifier("dod.card.share")
+            }
+            // DUT-2923 — opt-in: opens the recipe straight into Cook Mode (Feed passes it).
+            if let onStartCooking {
+                Button(action: onStartCooking) {
+                    Label("Start Cooking", systemImage: "flame")
+                }
+                .accessibilityIdentifier("dod.card.startCooking")
             }
             if let onAddToCollection {
                 Button(action: onAddToCollection) {

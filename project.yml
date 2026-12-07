@@ -163,6 +163,13 @@ targets:
         # returns false and Cook Mode timers can't surface on the Lock
         # Screen / Dynamic Island.
         NSSupportsLiveActivities: true
+        # DUT-2004: Fire Circle (MultipeerFireCircleTransport, service type
+        # "dod-firecircle") browses and advertises on the local network. iOS
+        # blocks that without the usage string and the declared Bonjour types.
+        NSLocalNetworkUsageDescription: Fire Circle shares your cook timers with nearby phones, no internet needed.
+        NSBonjourServices:
+          - _dod-firecircle._tcp
+          - _dod-firecircle._udp
         UIRequiredDeviceCapabilities:
           - arm64
         UISupportedInterfaceOrientations:

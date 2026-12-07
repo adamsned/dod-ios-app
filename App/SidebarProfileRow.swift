@@ -97,7 +97,8 @@ struct SidebarProfileRow: View {
         guard let settingsViewModel, settingsViewModel.profileStatsAvailable else { return nil }
         return ProfileStatsHooks(
             load: { [weak settingsViewModel] in await settingsViewModel?.loadProfileStats() ?? .empty },
-            viewCookingJournal: { showingJournal = true }
+            viewCookingJournal: { showingJournal = true },
+            loadCookLog: { [weak settingsViewModel] in await settingsViewModel?.profileJournalEntries() ?? [] }
         )
     }
 

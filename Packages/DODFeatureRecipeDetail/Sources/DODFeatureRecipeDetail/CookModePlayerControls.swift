@@ -104,7 +104,7 @@ struct CookModePlayerControls: View {
                 onInteract()
                 withAnimation(stepChangeAnimation) { viewModel.goBack() }
             }
-            .accessibilityIdentifier("cook-mode-previous")
+            .accessibilityIdentifier(CookModeAccessibilityID.previousStep)
         } else {
             // Reserve the slot so the center button stays centered on step 1.
             Color.clear.frame(width: navDiameter, height: navDiameter)
@@ -121,7 +121,7 @@ struct CookModePlayerControls: View {
             onInteract()
             withAnimation(stepChangeAnimation) { viewModel.goNext() }
         }
-        .accessibilityIdentifier("cook-mode-next")
+        .accessibilityIdentifier(CookModeAccessibilityID.nextStep)
         // Advancing past the last step is handled by the view model (isFinished);
         // hide Next once fully finished so the row reads as complete.
         .opacity(viewModel.isFinished ? 0 : 1)

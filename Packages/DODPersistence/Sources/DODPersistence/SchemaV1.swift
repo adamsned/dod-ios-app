@@ -104,10 +104,12 @@ public enum SchemaV2: VersionedSchema {
 ///   inference — no new schema stage; back-compat + round-trip proven).
 /// - `SchemaV7Tests.v6ToV7LightweightMigrationOpensCleanly` (additive synced
 ///   `SyncedRecipeCollection` collections model; DUT-105).
+/// - `SchemaV8Tests.v7ToV8LightweightMigrationOpensCleanly` (additive local
+///   `CachedGatheringRecord` + synced `SyncedMealPlanEntry`; DUT-2025 / DUT-1562).
 public enum MigrationPlan: SchemaMigrationPlan {
 
     public static var schemas: [any VersionedSchema.Type] {
-        [SchemaV1.self, SchemaV2.self, SchemaV3.self, SchemaV5.self, SchemaV6.self, SchemaV7.self]
+        [SchemaV1.self, SchemaV2.self, SchemaV3.self, SchemaV5.self, SchemaV6.self, SchemaV7.self, SchemaV8.self]
     }
 
     public static var stages: [MigrationStage] {
@@ -130,6 +132,11 @@ public enum MigrationPlan: SchemaMigrationPlan {
             // list on the new model); the new table starts empty and mirrors to
             // CloudKit alongside the saved set when the user has opted in.
             .lightweight(fromVersion: SchemaV6.self, toVersion: SchemaV7.self),
+            // V7 -> V8 (DUT-2025 / DUT-1562): additive — adds the local-only
+            // `CachedGatheringRecord` guest ledger and the synced
+            // `SyncedMealPlanEntry` meal plan. No existing field changes; both
+            // tables start empty.
+            .lightweight(fromVersion: SchemaV7.self, toVersion: SchemaV8.self),
             // DUT-572 / CL-310: the four editorial `CachedRecipe` columns are
             // NOT a new stage — they're additive optional/defaulted attributes
             // absorbed by same-version inference (the `articleBodyHTML`

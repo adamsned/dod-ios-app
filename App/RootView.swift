@@ -51,8 +51,6 @@ struct RootView: View {
     /// Non-private so the `+Onboarding.swift` extension's `onboardingCover`
     /// (extracted for file_length) can read/flip it (DUT-529).
     @State var showOnboarding: Bool
-    /// DUT-982 — flag to control when the first-cook quiz appears after onboarding
-    @State var showFirstCookQuiz = false
     /// US-36 AC-36.2 — user-selected appearance preference (key
     /// `dod.settings.appearance`), applied to the root `Group` via
     /// `.preferredColorScheme(...)`; `.system` yields `nil` (OS drives it).
@@ -192,6 +190,7 @@ struct RootView: View {
         .onChange(of: appearance) { syncOLEDDarkFlag() }
         .animation(.easeInOut(duration: 0.2), value: appearance)
         .onChange(of: selectedTab) { _, newTab in disarmCookModeFindIfNeeded(forTab: newTab) }
+        .modifier(TabShortcuts(selectedTab: $selectedTab))  // DUT-2923
         .task {
             await dependencies.bootstrap()
             // DUT-635 (wire) — validate the Apple credential + start the revocation
@@ -264,13 +263,6 @@ struct RootView: View {
         // resolved at launch and disclosed by the welcome screen's standing
         // disclosure line (pinned above the CTA, not a scrollable bullet).
         .fullScreenCover(isPresented: $showOnboarding) { onboardingCover }
-        // DUT-982 — show the first-cook quiz after onboarding is complete
-        .sheet(isPresented: $showFirstCookQuiz) {
-            FirstCookQuizView { intake in
-                CookerIntakeStore.save(intake)
-                showFirstCookQuiz = false
-            }
-        }
         // ⚠️ DEV DEBUG (strip before public release) — fires the Dev Debug
         // "Testing" popups (Snackbar / OfflineBanner / App Welcome) over the app.
         // Inert unless Dev Debug is unlocked. See `RootView+DevHarness.swift`.

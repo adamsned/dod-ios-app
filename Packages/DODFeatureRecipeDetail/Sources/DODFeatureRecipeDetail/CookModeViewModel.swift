@@ -43,10 +43,6 @@ public final class CookModeViewModel {
     /// can flip it; the public read-only contract is unchanged.
     public internal(set) var isVoiceModeEnabled: Bool = false
 
-    /// DUT-995 — Cook-With-Kids mode. Session-only (off on every Cook Mode entry),
-    /// like Voice Mode. When on, the view highlights steps a child can help with.
-    public var isKidModeEnabled: Bool = false
-
     /// DUT-583 — current transport state for the center play/pause button.
     public internal(set) var playbackState: VoicePlaybackState = .idle
 
@@ -118,6 +114,8 @@ public final class CookModeViewModel {
     /// DUT-558: latched when a Live Activity start fails as unavailable, so the ~1s tick stops retrying.
     /// Rechecked on scene-activate via `revalidateLiveActivityAvailability()`.
     var liveActivityUnavailable = false
+    public var fireCircle: FireCircleSession?  // DUT-1001 — the joined Fire Circle (see +FireCircle)
+    var fireCircleAttributes: CookActivityAttributes?  // the running timer's, for the Fire Circle ticks
 
     public init(
         recipe: Recipe,
@@ -209,6 +207,7 @@ public final class CookModeViewModel {
         // ghost activity behind would be the Live Activity equivalent of
         // the "battery still draining" idle-timer bug.
         liveActivity.end()
+        leaveFireCircle()  // DUT-1001
         // DUT-604 — the session's over: cancel every pending step-timer alert so
         // a scheduled banner never fires for a timer whose session the cook has
         // left. Fire-and-forget; captured before `stepTimers` is cleared (the
@@ -237,7 +236,6 @@ public final class CookModeViewModel {
         voiceReader.setSessionHold(false)
         voiceReader.stop()
         isVoiceModeEnabled = false
-        isKidModeEnabled = false
         // DUT-583 — a re-entry starts clean: idle transport + natural pace.
         playbackState = .idle
         nowPlayingPublisher?.deactivate()
@@ -324,6 +322,7 @@ public final class CookModeViewModel {
             coachNudge: currentCoachNudge
         )
         liveActivity.start(attributes: attributes, initialState: initial)
+        mirrorToFireCircle(attributes, initial)
     }
 
     /// Push a new per-second state to the in-flight activity (AC-11.2).
@@ -338,7 +337,6 @@ public final class CookModeViewModel {
         isPaused: Bool,
         isCompleted: Bool = false
     ) {
-        guard liveActivity.isActive else { return }
         let state = CookActivityAttributes.ContentState(
             remainingSeconds: max(remainingSeconds, 0),
             stepText: stepText,
@@ -350,6 +348,8 @@ public final class CookModeViewModel {
             isCompleted: isCompleted,
             coachNudge: currentCoachNudge
         )
+        mirrorToFireCircle(fireCircleAttributes, state)
+        guard liveActivity.isActive else { return }
         liveActivity.update(state: state)
     }
 

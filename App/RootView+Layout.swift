@@ -146,3 +146,20 @@ extension RootView {
         .modifier(ScreenViewTracking(selectedTab: selectedTab, lastEmittedTab: $lastEmittedTab))
     }
 }
+
+/// DUT-2923 — ⌘1–⌘3 switch sections from a hardware keyboard, and holding ⌘ lists them.
+/// Invisible buttons, not `.hidden()`: a hidden button's shortcut does not register.
+struct TabShortcuts: ViewModifier {
+    @Binding var selectedTab: AppTab
+
+    func body(content: Content) -> some View {
+        content.background {
+            ForEach(Array(AppTab.allCases.enumerated()), id: \.element) { index, tab in
+                Button(tab.title) { selectedTab = tab }
+                    .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
+            }
+            .opacity(0)
+            .accessibilityHidden(true)
+        }
+    }
+}

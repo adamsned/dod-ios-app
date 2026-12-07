@@ -296,6 +296,20 @@ import Testing
         #expect(addCount == 1)
     }
 
+    /// DUT-2923 — Share and Start Cooking are opt-in like Add to Shopping List, and the
+    /// trailing-closure call site (Categories) still compiles with `shareURL` before it.
+    @MainActor
+    @Test func recipeCardContextMenuShareAndStartCookingAreOptIn() {
+        let card = RecipeCard(title: "T", excerpt: "E", heroImageURL: nil)
+        _ = card.recipeCardContextMenu(
+            isSaved: false,
+            shareURL: URL(string: "https://www.dutchovendaddy.com/skillet-corn/"),
+            onToggle: {},
+            onStartCooking: {}
+        )
+        _ = card.recipeCardContextMenu(isSaved: true, shareURL: nil) {}
+    }
+
     /// The paged tour collapsed to a single scrolling welcome screen, so the old
     /// `isFirst` / `isLast` end-slide nav predicates are gone along with the
     /// TabView, page dots, and Next/Back buttons they governed.
