@@ -58,6 +58,8 @@ public struct CookModeView: View {
     @State var isAskPresented: Bool = false
     /// DUT-970 — drives the Cast-Iron Rescue sheet.
     @State var isRescuePresented: Bool = false
+    /// DUT-1001 — drives the Fire Circle sheet (from the tool dock).
+    @State var isFireCirclePresented: Bool = false
     /// DUT-293/294 — ticks the VM's step timers ~1×/s while Cook Mode is on
     /// screen, regardless of which step is shown, so a running timer on a step
     /// you've navigated away from still counts down + completes.
@@ -251,6 +253,10 @@ public struct CookModeView: View {
             }
         }
         .sheet(isPresented: $isAskPresented) { askSheetContent }  // DUT-1385
+        .sheet(isPresented: $isFireCirclePresented) {  // DUT-1001
+            FireCircleSheet(viewModel: viewModel)
+                .presentationDetents([.medium, .large])
+        }
         .sheet(isPresented: $isRescuePresented) {  // DUT-970
             CookModeRescueSheet(heatProfile: viewModel.rescueHeatProfile)
                 .presentationDetents([.medium, .large])

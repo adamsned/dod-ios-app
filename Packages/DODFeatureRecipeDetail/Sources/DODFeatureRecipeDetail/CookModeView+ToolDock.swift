@@ -20,7 +20,8 @@ extension CookModeView {
     @ViewBuilder
     var toolDock: some View {
         let content = toolDockContent
-        if !content.isEmpty {
+        let inFireCircle = viewModel.fireCircle?.isOn == true
+        if !content.isEmpty || inFireCircle {
             VStack(spacing: DODSpacing.xs) {
                 if let index = content.runningTimerStepIndex, let timer = viewModel.stepTimers[index] {
                     CookModeRunningTimerRow(stepIndex: index, timer: timer) {
@@ -33,6 +34,12 @@ extension CookModeView {
                 }
                 if content.showsHeatCoach {
                     CookModeHeatCoachRow { isHeatCoachPresented = true }
+                }
+                // DUT-1001 — share timers with nearby phones; shown with a timer, and always once joined.
+                if content.stepTimerDuration != nil || content.runningTimerStepIndex != nil || inFireCircle {
+                    CookModeFireCircleRow(nearby: inFireCircle ? viewModel.fireCircle?.board.cooks.count : nil) {
+                        isFireCirclePresented = true
+                    }
                 }
             }
             // Floats over the scrolling step text.
