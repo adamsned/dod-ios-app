@@ -114,11 +114,8 @@ public final class CookModeViewModel {
     /// DUT-558: latched when a Live Activity start fails as unavailable, so the ~1s tick stops retrying.
     /// Rechecked on scene-activate via `revalidateLiveActivityAvailability()`.
     var liveActivityUnavailable = false
-    /// DUT-1001 — the campsite's Fire Circle when this cook has joined it (from the tool dock's sheet). Every timer start and
-    /// tick is mirrored onto it, whether or not Live Activities are available.
-    public var fireCircle: FireCircleSession?
-    /// The running timer's attributes, kept for the Fire Circle ticks (`updateTimerLiveActivity` gets only the state).
-    var fireCircleAttributes: CookActivityAttributes?
+    public var fireCircle: FireCircleSession?  // DUT-1001 — the joined Fire Circle (see +FireCircle)
+    var fireCircleAttributes: CookActivityAttributes?  // the running timer's, for the Fire Circle ticks
 
     public init(
         recipe: Recipe,
@@ -210,9 +207,7 @@ public final class CookModeViewModel {
         // ghost activity behind would be the Live Activity equivalent of
         // the "battery still draining" idle-timer bug.
         liveActivity.end()
-        // DUT-1001 — leaving Cook Mode leaves the Fire Circle too (stops advertising to nearby phones).
-        fireCircle?.leave()
-        fireCircle = nil
+        leaveFireCircle()  // DUT-1001
         // DUT-604 — the session's over: cancel every pending step-timer alert so
         // a scheduled banner never fires for a timer whose session the cook has
         // left. Fire-and-forget; captured before `stepTimers` is cleared (the
@@ -327,8 +322,7 @@ public final class CookModeViewModel {
             coachNudge: currentCoachNudge
         )
         liveActivity.start(attributes: attributes, initialState: initial)
-        fireCircleAttributes = attributes
-        fireCircle?.publish(attributes: attributes, state: initial)
+        mirrorToFireCircle(attributes, initial)
     }
 
     /// Push a new per-second state to the in-flight activity (AC-11.2).
@@ -354,7 +348,7 @@ public final class CookModeViewModel {
             isCompleted: isCompleted,
             coachNudge: currentCoachNudge
         )
-        if let attributes = fireCircleAttributes { fireCircle?.publish(attributes: attributes, state: state) }
+        mirrorToFireCircle(fireCircleAttributes, state)
         guard liveActivity.isActive else { return }
         liveActivity.update(state: state)
     }
