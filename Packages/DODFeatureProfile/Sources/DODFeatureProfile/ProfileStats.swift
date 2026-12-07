@@ -1,3 +1,4 @@
+import DODSupport
 import Foundation
 
 /// Snapshot of the profile "stats" surfaced in read-only view mode (DUT-417 /
@@ -69,12 +70,16 @@ public struct ProfileStatsHooks {
     /// Presents the full Cooking Journal. Nil hides the "View Cooking Journal"
     /// link (the rank + counts still show).
     public let viewCookingJournal: (@MainActor () -> Void)?
+    /// DUT-177 — the cook log behind "Your Cooking Wrapped". Nil hides the row.
+    public let loadCookLog: (@MainActor () async -> [CookLogEntry])?
 
     public init(
         load: @escaping @MainActor () async -> ProfileStats,
-        viewCookingJournal: (@MainActor () -> Void)? = nil
+        viewCookingJournal: (@MainActor () -> Void)? = nil,
+        loadCookLog: (@MainActor () async -> [CookLogEntry])? = nil
     ) {
         self.load = load
         self.viewCookingJournal = viewCookingJournal
+        self.loadCookLog = loadCookLog
     }
 }

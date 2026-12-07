@@ -20,10 +20,14 @@ public struct CookingWrappedView: View {
                 ForEach(cards) { card in
                     CookingWrappedCardView(card: card)
                 }
-                if cards.count > 1 {
-                    Button("Share my recap", action: onShare)
-                        .buttonStyle(.borderedProminent)
-                        .accessibilityIdentifier("cookingWrapped.share")
+                if cards.count > 1, let rendered = CookingWrappedShareRenderer.render(cards: cards) {
+                    let image = Image(decorative: rendered, scale: 2)
+                    ShareLink(item: image, preview: SharePreview("My Cooking Wrapped", image: image)) {
+                        Text("Share my recap")
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .simultaneousGesture(TapGesture().onEnded(onShare))
+                    .accessibilityIdentifier("cookingWrapped.share")
                 }
             }
             .padding(DODSpacing.md)

@@ -85,7 +85,8 @@ struct ProfileSettingsRow: View {
         guard viewModel.profileStatsAvailable else { return nil }
         return ProfileStatsHooks(
             load: { [weak viewModel] in await viewModel?.loadProfileStats() ?? .empty },
-            viewCookingJournal: { showingJournal = true }
+            viewCookingJournal: { showingJournal = true },
+            loadCookLog: { [weak viewModel] in await viewModel?.profileJournalEntries() ?? [] }
         )
     }
 

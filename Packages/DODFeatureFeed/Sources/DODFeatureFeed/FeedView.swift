@@ -71,6 +71,8 @@ public struct FeedView: View {
     @State private var isOwnerComposer = false
     /// DUT-117 — Recipe of the Day shelf model. nil (default) renders no card.
     @State private var recipeOfTheDay: RecipeOfTheDayModel?
+    /// DUT-972 — the weekly cook streak, loaded from the cook log; nil hides the card.
+    @State var streakStatus: StreakNudge.Status?
     /// ⚠️ DEV DEBUG (strip before public release — see DevDebug.swift) — the
     /// Settings "Dev Debug" toggle force-shows this owner UI for design review.
     @AppStorage(DevDebug.forceShowOwnerUIKey) private var devForceShowOwnerUI = false
@@ -143,6 +145,7 @@ public struct FeedView: View {
         // placeholder sheet (owner-only; the button that sets this is gated).
         .sheet(isPresented: $showingComposeSheet) { ComposePlaceholderView() }
         .task { await viewModel.onAppear() }
+        .task { await loadStreak() }
         // DUT-527 — `refreshAndAnnounce` runs the pull-to-refresh, then posts a
         // VoiceOver completion + result-count announcement (see FeedView+Helpers).
         .refreshable { await refreshAndAnnounce() }
@@ -327,6 +330,7 @@ public struct FeedView: View {
                 .padding(.top, DODSpacing.md)
                 .onAppear { recipeOfTheDay.recordImpressionIfNeeded() }
             }
+            streakCard
             Group {
                 switch layout {
                 case .gallery:
