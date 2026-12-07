@@ -48,4 +48,16 @@ import Testing
         #expect(summary.contains("Adjusted total 0-0 coals"))
         #expect(summary.contains("Extra cook time 0-0 min"))
     }
+
+    @Test func unknownAmbientTreatedAsMild() {
+        let summary = HeatCoachToolCore.adjustment(
+            ovenDiameterInches: 12,
+            isBaking: true,
+            ambient: "balmy",
+            windy: false,
+            elevationFeet: 0
+        )
+        // 12 inch x 2 = 24 baseline, with no ambient, wind or elevation change.
+        #expect(summary.contains("24-24 coals"))
+    }
 }
