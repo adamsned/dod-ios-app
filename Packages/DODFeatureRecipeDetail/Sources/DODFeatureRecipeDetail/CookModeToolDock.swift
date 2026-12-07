@@ -158,6 +158,31 @@ struct CookModeHeatCoachRow: View {
     }
 }
 
+/// DUT-1001 — opens the Fire Circle sheet. `nearby` is the other cooks on the board once joined (nil = not joined).
+struct CookModeFireCircleRow: View {
+
+    let nearby: Int?
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: DODSpacing.sm) {
+                Image(systemName: "person.3.fill")
+                    .font(.title3)
+                Text(nearby.map { "Fire Circle · \($0) nearby" } ?? "Fire Circle")
+                    .dodFont(DODType.bodyEmphasized)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .foregroundStyle(DODColor.burntOrange)
+            .cookModeDockCard()
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("cook-mode-fire-circle")
+    }
+}
+
 extension View {
 
     /// DUT-1392 — the dock's card look: elevated surface, hairline orange edge
