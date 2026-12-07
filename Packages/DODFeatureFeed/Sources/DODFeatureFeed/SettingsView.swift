@@ -230,23 +230,13 @@ public struct SettingsView: View {
                         .foregroundStyle(DODColor.label)
                 }
                 .accessibilityIdentifier("settings-toggle-article-notifications")
-
-                Toggle(isOn: weeklyDigestBinding) {
-                    Text("Weekly Digest")
-                        .dodFont(DODType.body)
-                        .foregroundStyle(DODColor.label)
-                }
-                .accessibilityIdentifier("settings-toggle-weekly-digest")
+                // Weekly Digest toggle hidden by the owner (2026-12-07): nothing sends the digest yet.
             } header: {
                 sectionHeader("Notification Settings")
             } footer: {
-                Text(
-                    viewModel.shouldSuggestMutingRecipeDrops
-                        ? "Weekly Digest sends one roundup a week. Consider turning off \"When New Recipes Drop\" to avoid double alerts. Alerts are delivered on this device only."
-                        : "Prefer fewer pings? Weekly Digest sends one roundup a week instead of an alert per recipe. Alerts are delivered on this device only."
-                )
-                .dodFont(DODType.caption)
-                .foregroundStyle(DODColor.labelSecondary)
+                Text("Alerts are delivered on this device only.")
+                    .dodFont(DODType.caption)
+                    .foregroundStyle(DODColor.labelSecondary)
             }
             .listRowBackground(DODColor.surfaceElevated)
 
