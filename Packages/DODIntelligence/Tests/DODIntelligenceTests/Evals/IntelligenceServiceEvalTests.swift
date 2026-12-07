@@ -2,12 +2,11 @@ import XCTest
 
 @testable import DODIntelligence
 
-@Suite("IntelligenceServiceEval")
 final class IntelligenceServiceEvalTests: XCTestCase {
 
     func testFakeServiceSubstitutionsPassStructureEval() async {
         let report = await IntelligenceServiceEval.runSubstitutions(on: FakeIntelligenceService())
-        #expect(report.meets(threshold: 1.0))
+        XCTAssertTrue(report.meets(threshold: 1.0))
     }
 
     func testEmptyOptionsVerdictFails() {
