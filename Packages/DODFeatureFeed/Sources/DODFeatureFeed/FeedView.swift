@@ -61,6 +61,8 @@ public struct FeedView: View {
     /// the Feed path (mirrors `onOpenSettings`). Optional
     /// so tests / previews can omit it — nil renders no search button.
     public let onOpenSearch: (() -> Void)?
+    /// DUT-2923 — the card context menu's "Start Cooking": opens the recipe already in Cook Mode. nil hides the item.
+    public let onStartCooking: ((RecipeListItem, [RecipeListItem]) -> Void)?
 
     /// Daddy Mode (Phase 1, cosmetic) — whether the signed-in user is the app
     /// owner, resolved once on appear (avoids a Keychain read per body
@@ -82,6 +84,7 @@ public struct FeedView: View {
         openShoppingList: (() -> Void)? = nil,
         onOpenSettings: (() -> Void)? = nil,
         onOpenSearch: (() -> Void)? = nil,
+        onStartCooking: ((RecipeListItem, [RecipeListItem]) -> Void)? = nil,
         recipeOfTheDay: RecipeOfTheDayModel? = nil
     ) {
         _viewModel = State(initialValue: viewModel)
@@ -90,6 +93,7 @@ public struct FeedView: View {
         self.openShoppingList = openShoppingList
         self.onOpenSettings = onOpenSettings
         self.onOpenSearch = onOpenSearch
+        self.onStartCooking = onStartCooking
         _recipeOfTheDay = State(initialValue: recipeOfTheDay)
     }
 

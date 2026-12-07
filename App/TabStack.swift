@@ -182,6 +182,15 @@ struct TabStack: View {
             onDismiss: { searchPath = [] },
             content: { searchModal }
         )
+        // DUT-2923 — ⌘F opens the same Search sheet from a hardware keyboard.
+        .background {
+            if tab == .feed {
+                Button("Search") { showSearch = true }
+                    .keyboardShortcut("f", modifiers: .command)
+                    .opacity(0)
+                    .accessibilityHidden(true)
+            }
+        }
         .task(id: externalRoute) {
             // External route sink. `.task(id:)` (not `.onChange`) so a queue
             // already non-empty when this tab is first instantiated — iPad
@@ -256,6 +265,10 @@ struct TabStack: View {
                 // `DODFeatureFeed` can't import `DODFeatureSearch` (CL-122), so the
                 // header calls this injected closure and the App shell presents it.
                 onOpenSearch: { showSearch = true },
+                // DUT-2923 — the card menu's "Start Cooking" opens the recipe in Cook Mode.
+                onStartCooking: { item, items in
+                    path.append(Self.feedRecipeRoute(for: item, in: items, cookModeArmed: true))
+                },
                 // DUT-2894 — the widget's JSON-LD classifier labels article picks.
                 recipeOfTheDay: RecipeOfTheDayModel(classifier: dependencies.makeLatestKindClassifier())
             )

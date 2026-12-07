@@ -293,6 +293,7 @@ public struct SavedView: View {
                     // T-775 / DUT-81 — surfaces "Remove Download" only
                     // for the saved cards that are also downloaded.
                     isDownloaded: viewModel.downloadedIDs.contains(recipe.id),
+                    shareURL: recipe.canonicalURL,  // DUT-2923
                     onToggle: {
                         // T-635 / CL-104 — optimistic local removal so
                         // the card disappears instantly; the store toggle
@@ -357,6 +358,7 @@ public struct SavedView: View {
                 .recipeCardContextMenu(
                     isSaved: true,
                     isDownloaded: viewModel.downloadedIDs.contains(recipe.id),
+                    shareURL: recipe.canonicalURL,  // DUT-2923
                     onToggle: {
                         // DUT-700 PR-A — ease the list reflow (default ~0.35s;
                         // an L5 test asserts the card is gone within 0.5s).

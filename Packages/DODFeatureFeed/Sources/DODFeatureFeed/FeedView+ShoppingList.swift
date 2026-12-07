@@ -21,6 +21,7 @@ extension FeedView {
                     // viewmodel-owned saved-id set; optimistic flip on toggle.
                     .recipeCardContextMenu(
                         isSaved: viewModel.savedRecipeIDs.contains(item.id),
+                        shareURL: item.canonicalURL,  // DUT-2923
                         onToggle: {
                             // DUT-629 — optimistic flip, re-inverted if the store
                             // write reported failure via the completion.
@@ -31,7 +32,8 @@ extension FeedView {
                         },
                         // DUT-534 Part 2 — Feed opts into the shared helper's
                         // "Add to Shopping List" item (Categories/Saved don't).
-                        onAddToShoppingList: { Task { await viewModel.addToShoppingList(item) } }
+                        onAddToShoppingList: { Task { await viewModel.addToShoppingList(item) } },
+                        onStartCooking: onStartCooking == nil ? nil : { onStartCooking?(item, viewModel.items) }
                     )
                     // Stable L3 handle: `app.buttons.matching(identifier:)`
                     // targets feed recipe cards directly, so XCUITest can't
@@ -67,6 +69,7 @@ extension FeedView {
                 .recipeCardTap { onSelect(item, viewModel.items) }
                 .recipeCardContextMenu(
                     isSaved: viewModel.savedRecipeIDs.contains(item.id),
+                    shareURL: item.canonicalURL,  // DUT-2923
                     onToggle: {
                         // DUT-629 — optimistic flip, re-inverted on write failure.
                         viewModel.applyOptimisticSaveToggle(id: item.id)
@@ -74,7 +77,8 @@ extension FeedView {
                             if !didSave { viewModel.revertOptimisticSaveToggle(id: item.id) }
                         }
                     },
-                    onAddToShoppingList: { Task { await viewModel.addToShoppingList(item) } }
+                    onAddToShoppingList: { Task { await viewModel.addToShoppingList(item) } },
+                    onStartCooking: onStartCooking == nil ? nil : { onStartCooking?(item, viewModel.items) }
                 )
                 .accessibilityIdentifier("dod.feed.card")
                 .task {

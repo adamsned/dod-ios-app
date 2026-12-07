@@ -190,6 +190,7 @@ struct RootView: View {
         .onChange(of: appearance) { syncOLEDDarkFlag() }
         .animation(.easeInOut(duration: 0.2), value: appearance)
         .onChange(of: selectedTab) { _, newTab in disarmCookModeFindIfNeeded(forTab: newTab) }
+        .modifier(TabShortcuts(selectedTab: $selectedTab))  // DUT-2923
         .task {
             await dependencies.bootstrap()
             // DUT-635 (wire) — validate the Apple credential + start the revocation
