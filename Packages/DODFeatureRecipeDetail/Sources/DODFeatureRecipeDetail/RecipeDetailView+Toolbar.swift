@@ -145,6 +145,11 @@ extension RecipeDetailView {
         await viewModel.didShare()
 
         let heroImage = await Self.loadShareImage(recipe.heroImageLargeURL ?? recipe.heroImage)
+        if Self.prefersImageCard(), let url = Self.imageCardShareURL(recipe: recipe, heroImage: heroImage) {
+            sharePDF = SharePDFItem(pdfURL: url, linkURL: recipe.canonicalURL)
+            return
+        }
+        // Not imageCard, or the card failed to render: share the PDF.
         let data = Self.recipePDFData(
             recipe: recipe,
             servingsScaleFactor: viewModel.servingsScaleFactor,
