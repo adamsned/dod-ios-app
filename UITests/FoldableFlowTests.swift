@@ -45,16 +45,29 @@ final class FoldableFlowTests: XCTestCase {
     /// via the sidebar row (button / cell / static text).
     private func goToTab(phoneLabel: String, padTitle: String) {
         if hasTabBar {
-            app.buttons[phoneLabel].firstMatch.tap()
+            tapFrontmost(matches(in: app.buttons, named: phoneLabel))
             return
         }
-        for element in [app.buttons[padTitle], app.cells[padTitle], app.staticTexts[padTitle]] {
-            if element.firstMatch.waitForExistence(timeout: 6) {
-                element.firstMatch.tap()
+        // Row text and cells come before buttons: the DUT-2991 shortcut buttons carry the sidebar titles.
+        for query in [app.staticTexts, app.cells, app.buttons] {
+            let found = matches(in: query, named: padTitle)
+            if found.firstMatch.waitForExistence(timeout: 6) {
+                tapFrontmost(found)
                 return
             }
         }
         XCTFail("Could not find sidebar row '\(padTitle)'")
+    }
+
+    private func matches(in query: XCUIElementQuery, named name: String) -> XCUIElementQuery {
+        query.matching(NSPredicate(format: "identifier == %@ OR label == %@", name, name))
+    }
+
+    /// DUT-2991 added invisible ⌘1–⌘3 buttons behind the screen that share the tabs' names, so tap the
+    /// last match the user can reach rather than the first one in the element tree.
+    private func tapFrontmost(_ found: XCUIElementQuery) {
+        let reachable = found.allElementsBoundByIndex.last(where: { $0.isHittable })
+        (reachable ?? found.firstMatch).tap()
     }
 
     /// Open the Settings sheet: Feed header gear on the tab-bar layout, the
