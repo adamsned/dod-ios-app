@@ -11,6 +11,19 @@ import Testing
         return esBundle.localizedString(forKey: key, value: nil, table: nil)
     }
 
+    @Test func cardLabelHasSpanishValue() throws {
+        let format = try spanishValue(for: "%@, recipe")
+        #expect(format == "%@, receta")
+    }
+
+    @Test func cardLabelKeepsAnyTitle() throws {
+        let format = try spanishValue(for: "%@, recipe")
+        let longTitle = String(repeating: "Cobbler ", count: 200)
+        for title in ["", "100% Rye", longTitle] {
+            #expect(String(format: format, title) == "\(title), receta")
+        }
+    }
+
     @Test func headerHasSpanishValue() throws {
         let value = try spanishValue(for: "Related Recipes")
         #expect(!value.isEmpty)
