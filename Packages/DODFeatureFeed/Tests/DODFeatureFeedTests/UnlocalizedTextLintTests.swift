@@ -22,6 +22,33 @@ import Testing
         #expect(try offendingLines(in: source).isEmpty)
     }
 
+    /// Reads a file from this package's `Sources/DODFeatureFeed` directory.
+    private func sourceText(named name: String) throws -> String {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("Sources/DODFeatureFeed")
+        return try String(contentsOf: root.appendingPathComponent(name), encoding: .utf8)
+    }
+
+    @Test func noUnbundledTextLiteralsInConvertedFiles() throws {
+        // Add each file here once its literals are converted.
+        let converted = ["SettingsView.swift"]
+        var offenders: [String] = []
+        for name in converted {
+            let lines = try offendingLines(in: sourceText(named: name))
+            offenders += lines.map { "\(name):\($0)" }
+        }
+        #expect(offenders.isEmpty, "Unbundled Text literals: \(offenders)")
+    }
+
+    @Test func missingSourceFileThrows() {
+        #expect(throws: (any Error).self) {
+            try sourceText(named: "NoSuchFile.swift")
+        }
+    }
+
     @Test func emptySourceHasNoOffenders() throws {
         #expect(try offendingLines(in: "").isEmpty)
     }
