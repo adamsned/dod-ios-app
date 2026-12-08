@@ -1,0 +1,7 @@
+{
+  "sourceLanguage" : "en",
+  "version" : "1.0",
+  "strings" : {
+    "Related Recipes" : { "localizations" : { "es" : { "stringUnit" : { "state" : "translated", "value" : "Recetas relacionadas" } } } }
+  }
+}
