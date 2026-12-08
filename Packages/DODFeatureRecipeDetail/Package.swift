@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "DODFeatureRecipeDetail",
+    defaultLocalization: "en",
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
         .library(name: "DODFeatureRecipeDetail", targets: ["DODFeatureRecipeDetail"])
@@ -46,7 +47,8 @@ let package = Package(
                 "DODIntelligence",
                 "DODCookActivity",
                 "DODFeatureProfile",
-            ]
+            ],
+            resources: [.process("Resources")]
         ),
         .testTarget(
             name: "DODFeatureRecipeDetailTests",
