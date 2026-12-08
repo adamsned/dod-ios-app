@@ -46,7 +46,7 @@ public struct RelatedRecipesStrip: View {
                                 // an explicit combined label so VoiceOver
                                 // announces "<title>, recipe, button".
                                 .accessibilityElement(children: .combine)
-                                .accessibilityLabel("\(item.title), recipe")
+                                .accessibilityLabel(Text("\(item.title), recipe", bundle: .module))
                                 .accessibilityAddTraits(.isButton)
                                 .accessibilityIdentifier("dod.related.card")
                         }
