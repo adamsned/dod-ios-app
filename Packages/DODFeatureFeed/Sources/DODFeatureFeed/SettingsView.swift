@@ -218,14 +218,14 @@ public struct SettingsView: View {
             // follows the DUT-1332 APNs trigger.
             Section {
                 Toggle(isOn: notificationsEnabledBinding) {
-                    Text("When New Recipes Drop")
+                    Text("When New Recipes Drop", bundle: .module)
                         .dodFont(DODType.body)
                         .foregroundStyle(DODColor.label)
                 }
                 .accessibilityIdentifier("settings-toggle-notifications")
 
                 Toggle(isOn: articleNotificationsBinding) {
-                    Text("When a New Article Drops")
+                    Text("When a New Article Drops", bundle: .module)
                         .dodFont(DODType.body)
                         .foregroundStyle(DODColor.label)
                 }
@@ -288,7 +288,7 @@ public struct SettingsView: View {
                 CloudSyncRows(viewModel: viewModel)
 
                 Toggle(isOn: telemetryEnabledBinding) {
-                    Text("Share Anonymous Usage Data")
+                    Text("Share Anonymous Usage Data", bundle: .module)
                         .dodFont(DODType.body)
                         .foregroundStyle(DODColor.label)
                 }
@@ -297,7 +297,7 @@ public struct SettingsView: View {
                 Button {
                     Task { await clearImageCacheIfAvailable() }
                 } label: {
-                    Text("Clear Cached Recipe Images")
+                    Text("Clear Cached Recipe Images", bundle: .module)
                         .dodFont(DODType.body)
                         .foregroundStyle(DODColor.accent)
                 }
