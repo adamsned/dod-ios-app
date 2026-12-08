@@ -178,7 +178,7 @@ public struct SettingsView: View {
                 // + the Cook Mode drawer. The former DUT-307 "Coming soon" gate is
                 // removed now that the conversion path exists.
                 Toggle(isOn: useMetricUnitsBinding) {
-                    Text("Use Metric Units")
+                    Text("Use Metric Units", bundle: .module)
                         .dodFont(DODType.body)
                         .foregroundStyle(DODColor.label)
                 }
@@ -192,7 +192,7 @@ public struct SettingsView: View {
                 } label: {
                     // T-758 / CL-155 (DUT-64) — explicit `\n` so the label is
                     // narrow enough for the value to sit to its RIGHT (not below).
-                    Text("Recipe Step\nTemperatures")
+                    Text("Recipe Step\nTemperatures", bundle: .module)
                         .dodFont(DODType.body)
                         .foregroundStyle(DODColor.label)
                 }
@@ -234,7 +234,7 @@ public struct SettingsView: View {
             } header: {
                 sectionHeader("Notification Settings")
             } footer: {
-                Text("Alerts are delivered on this device only.")
+                Text("Alerts are delivered on this device only.", bundle: .module)
                     .dodFont(DODType.caption)
                     .foregroundStyle(DODColor.labelSecondary)
             }
@@ -251,7 +251,7 @@ public struct SettingsView: View {
                             .tag(value)
                     }
                 } label: {
-                    Text("App Appearance")
+                    Text("App Appearance", bundle: .module)
                         .dodFont(DODType.body)
                         .foregroundStyle(DODColor.label)
                 }
