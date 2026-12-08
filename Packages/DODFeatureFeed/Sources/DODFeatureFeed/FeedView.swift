@@ -78,6 +78,8 @@ public struct FeedView: View {
     @AppStorage(DevDebug.forceShowOwnerUIKey) private var devForceShowOwnerUI = false
     /// Daddy Mode (Phase 1, cosmetic) — presents the honest compose placeholder.
     @State private var showingComposeSheet = false
+    /// DUT-2923 — the gallery card with hardware-keyboard focus; internal so `+ShoppingList` can bind it.
+    @FocusState var focusedCardID: Int?
 
     public init(
         viewModel: FeedViewModel,
