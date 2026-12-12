@@ -9,6 +9,12 @@ import Testing
         SemanticRankerFixtures.item(id, title)
     }
 
+    @Test func emptyQueryReturnsEmpty() {
+        let embedder = StubEmbedder(vectors: ["Soup": [1, 0]])
+        let ranked = SemanticRanker.rank(query: "", candidates: [item(1, "Soup")], embedder: embedder)
+        #expect(ranked.isEmpty)
+    }
+
     @Test func emptyCandidatesReturnEmpty() {
         let embedder = StubEmbedder(vectors: ["hearty": [1, 0]])
         let ranked = SemanticRanker.rank(query: "hearty", candidates: [], embedder: embedder)
