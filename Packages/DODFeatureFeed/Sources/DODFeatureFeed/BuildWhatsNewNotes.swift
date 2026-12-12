@@ -7,6 +7,16 @@ public enum BuildWhatsNewNotes {
     public static let overrideKey = "DOD_WHATS_NEW_JSON"
     static let maxItemLength = 140
 
+    /// Items for this build. The env override wins (E2E hook); a missing file gives `[]`.
+    public static func load(
+        bundle: Bundle = .main,
+        environment: [String: String] = ProcessInfo.processInfo.environment
+    ) -> [String] {
+        if let override = environment[overrideKey] { return parse(Data(override.utf8)) }
+        guard let url = bundle.url(forResource: fileName, withExtension: "json") else { return [] }
+        return parse(try? Data(contentsOf: url))
+    }
+
     /// A JSON array of strings -> clean items. Nil, empty, `[]` or bad JSON gives `[]` (never throws).
     public static func parse(_ data: Data?) -> [String] {
         guard let data, let items = try? JSONDecoder().decode([String].self, from: data) else { return [] }
