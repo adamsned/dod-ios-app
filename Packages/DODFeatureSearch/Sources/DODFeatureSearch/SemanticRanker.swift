@@ -47,13 +47,15 @@ public enum SemanticRanker {
         minimumScore: Double = SemanticRanker.minimumScore
     ) -> [RecipeListItem] {
         guard let queryVector = embedder.vector(for: query) else { return [] }
-        let scored: [Scored] = candidates
+        let scored: [Scored] =
+            candidates
             .enumerated()
             .compactMap { offset, item in
                 guard let vector = embedder.vector(for: document(for: item)) else { return nil }
                 return Scored(offset: offset, item: item, score: cosine(queryVector, vector))
             }
-        return scored
+        return
+            scored
             .filter { $0.score >= minimumScore }
             .sorted { $0.score != $1.score ? $0.score > $1.score : $0.offset < $1.offset }
             .map(\.item)
