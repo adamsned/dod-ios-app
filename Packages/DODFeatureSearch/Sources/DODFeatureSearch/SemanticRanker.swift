@@ -27,4 +27,8 @@ public enum SemanticRanker {
         guard lhsNorm > 0, rhsNorm > 0 else { return 0 }
         return dot / (lhsNorm.squareRoot() * rhsNorm.squareRoot())
     }
+
+    public static func document(for item: RecipeListItem) -> String {
+        "\(item.title). \(item.excerpt)"
+    }
 }
