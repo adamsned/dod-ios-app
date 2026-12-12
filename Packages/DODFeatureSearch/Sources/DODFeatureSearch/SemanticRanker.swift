@@ -31,4 +31,33 @@ public enum SemanticRanker {
     public static func document(for item: RecipeListItem) -> String {
         "\(item.title). \(item.excerpt)"
     }
+
+    private struct Scored {
+        let offset: Int
+        let item: RecipeListItem
+        let score: Double
+    }
+
+    /// Highest score first; ties keep input order (stable). Returns `[]` when the
+    /// query cannot be embedded or no candidate scores >= `minimumScore`.
+    public static func rank(
+        query: String,
+        candidates: [RecipeListItem],
+        embedder: some SentenceEmbedder,
+        minimumScore: Double = SemanticRanker.minimumScore
+    ) -> [RecipeListItem] {
+        guard let queryVector = embedder.vector(for: query) else { return [] }
+        let scored: [Scored] =
+            candidates
+            .enumerated()
+            .compactMap { offset, item in
+                guard let vector = embedder.vector(for: document(for: item)) else { return nil }
+                return Scored(offset: offset, item: item, score: cosine(queryVector, vector))
+            }
+        return
+            scored
+            .filter { $0.score >= minimumScore }
+            .sorted { $0.score != $1.score ? $0.score > $1.score : $0.offset < $1.offset }
+            .map(\.item)
+    }
 }
