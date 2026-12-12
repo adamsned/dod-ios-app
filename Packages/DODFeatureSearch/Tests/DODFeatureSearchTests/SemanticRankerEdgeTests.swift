@@ -66,4 +66,11 @@ import Testing
         )
         #expect(ranked.map(\.id) == [2])
     }
+
+    @Test func veryLongQueryStillRanks() {
+        let longQuery = String(repeating: "a", count: 50_000)
+        let embedder = StubEmbedder(vectors: ["aaaa": [1, 0], "Soup": [1, 0]])
+        let ranked = SemanticRanker.rank(query: longQuery, candidates: [item(1, "Soup")], embedder: embedder)
+        #expect(ranked.map(\.id) == [1])
+    }
 }
