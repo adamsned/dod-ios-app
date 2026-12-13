@@ -31,6 +31,14 @@ public enum WhatsNewGate {
         bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
     }
 
+    /// True once per new build. A fresh install (nothing stored) records the build and returns false.
+    public static func claimNewBuild(currentBuild: String, defaults: UserDefaults = .standard) -> Bool {
+        let stored = defaults.string(forKey: lastSeenBuildKey)
+        defaults.set(currentBuild, forKey: lastSeenBuildKey)
+        guard let stored else { return false }
+        return stored != currentBuild
+    }
+
     /// True only when a stored version exists and the current one is strictly newer.
     public static func shouldPresent(currentVersion: String, lastSeenVersion: String?) -> Bool {
         guard let lastSeenVersion else { return false }
