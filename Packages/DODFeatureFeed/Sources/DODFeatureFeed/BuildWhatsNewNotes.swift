@@ -17,6 +17,12 @@ public enum BuildWhatsNewNotes {
         return parse(try? Data(contentsOf: url))
     }
 
+    /// The newest release the sheet shows: this build's items. Nil when there is nothing to show.
+    public static func release(version: String, items: [String]) -> ChangelogRelease? {
+        guard !items.isEmpty else { return nil }
+        return ChangelogRelease(version: version, title: "What's new in this build", bullets: items)
+    }
+
     /// A JSON array of strings -> clean items. Nil, empty, `[]` or bad JSON gives `[]` (never throws).
     public static func parse(_ data: Data?) -> [String] {
         guard let data, let items = try? JSONDecoder().decode([String].self, from: data) else { return [] }
