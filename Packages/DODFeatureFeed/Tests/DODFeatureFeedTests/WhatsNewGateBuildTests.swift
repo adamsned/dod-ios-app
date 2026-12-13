@@ -23,6 +23,13 @@ import Testing
         #expect(WhatsNewGate.claimNewBuild(currentBuild: "11", defaults: defaults) == false)
     }
 
+    @Test func emptyBuildStringIsHandled() throws {
+        let (defaults, name) = try makeDefaults()
+        defer { defaults.removePersistentDomain(forName: name) }
+        _ = WhatsNewGate.claimNewBuild(currentBuild: "", defaults: defaults)
+        #expect(WhatsNewGate.claimNewBuild(currentBuild: "1", defaults: defaults))
+    }
+
     @Test func missingBuildKeyGivesZero() {
         guard let bundle = Bundle(path: NSTemporaryDirectory()) else {
             Issue.record("temporary directory is not a bundle")
