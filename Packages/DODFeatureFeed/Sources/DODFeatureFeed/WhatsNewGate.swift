@@ -24,6 +24,13 @@ public enum WhatsNewGate {
         defaults.set(version, forKey: lastSeenKey)
     }
 
+    public static let lastSeenBuildKey = "whatsNew.lastSeenBuild"
+
+    /// Build number from the bundle (CFBundleVersion), "0" when missing.
+    public static func currentBuild(bundle: Bundle = .main) -> String {
+        bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
+    }
+
     /// True only when a stored version exists and the current one is strictly newer.
     public static func shouldPresent(currentVersion: String, lastSeenVersion: String?) -> Bool {
         guard let lastSeenVersion else { return false }
