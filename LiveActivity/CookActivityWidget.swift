@@ -89,7 +89,8 @@ struct CookActivityWidget: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(spacing: 0) {
-                        CookActivityLockScreenView(
+                        // DUT-1011: landscape-safe layout when the island is width-limited.
+                        CookActivityIslandAdaptiveView(
                             recipeTitle: context.attributes.recipeTitle,
                             stepText: context.state.stepText,
                             remainingSeconds: context.state.remainingSeconds,

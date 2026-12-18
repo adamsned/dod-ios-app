@@ -17,6 +17,13 @@ extension FeedView {
             ForEach(viewModel.items) { item in
                 FeedRow(item: item)
                     .recipeCardTap { onSelect(item, viewModel.items) }
+                    // DUT-2923 — hardware keyboard: arrow keys move between cards, Return opens one.
+                    .focusable()
+                    .focused($focusedCardID, equals: item.id)
+                    .onKeyPress(.return) {
+                        onSelect(item, viewModel.items)
+                        return .handled
+                    }
                     // T-765 / CL-162 (DUT-71) — state-aware Save/Unsave from the
                     // viewmodel-owned saved-id set; optimistic flip on toggle.
                     .recipeCardContextMenu(
