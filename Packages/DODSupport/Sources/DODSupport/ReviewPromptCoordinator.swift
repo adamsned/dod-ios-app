@@ -8,17 +8,23 @@ public final class ReviewPromptCoordinator {
     private let requestReview: @MainActor () -> Void
     private let report: @MainActor (Signal) -> Void
     private let now: () -> Date
+    private let cookLog: WidgetSnapshotStore?
+    private let onCookRecorded: @MainActor () -> Void
 
     public init(
         store: ReviewPromptStore = ReviewPromptStore(),
         requestReview: @escaping @MainActor () -> Void,
         report: @escaping @MainActor (Signal) -> Void = { _ in },
-        now: @escaping () -> Date = Date.init
+        now: @escaping () -> Date = Date.init,
+        cookLog: WidgetSnapshotStore? = WidgetSnapshotStore(),
+        onCookRecorded: @escaping @MainActor () -> Void = {}
     ) {
         self.store = store
         self.requestReview = requestReview
         self.report = report
         self.now = now
+        self.cookLog = cookLog
+        self.onCookRecorded = onCookRecorded
     }
 
     public func recordSession() { store.recordSession() }
@@ -27,6 +33,8 @@ public final class ReviewPromptCoordinator {
     /// Call at a moment of delight (e.g. a cook finished, user back on the detail screen after completion).
     public func recordCompletedCookAndMaybePrompt(isCooking: Bool, hadRecentError: Bool) {
         store.recordCompletedCook()
+        cookLog?.recordCook(at: now())
+        onCookRecorded()
         maybePrompt(isCooking: isCooking, hadRecentError: hadRecentError)
     }
 
