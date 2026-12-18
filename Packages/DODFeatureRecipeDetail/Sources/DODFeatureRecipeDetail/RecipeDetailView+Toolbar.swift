@@ -115,6 +115,8 @@ extension RecipeDetailView {
                 // system share sheet picks WHERE. Replaces the separate Share
                 // (DUT-1324), QR tent card (DUT-977) and "Pass it down" (DUT-968)
                 // glyphs; see `RecipeDetailView+ShareMenu.swift`.
+                // DUT-1634 — when the `shareFormat` preference is `imageCard`, Photo Card
+                // leads the menu and shares a branded PNG card (`RecipeImageCardRenderer`).
                 #if os(iOS)
                 shareMenuButton
                 #else

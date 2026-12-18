@@ -24,6 +24,21 @@ public enum WhatsNewGate {
         defaults.set(version, forKey: lastSeenKey)
     }
 
+    public static let lastSeenBuildKey = "whatsNew.lastSeenBuild"
+
+    /// Build number from the bundle (CFBundleVersion), "0" when missing.
+    public static func currentBuild(bundle: Bundle = .main) -> String {
+        bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
+    }
+
+    /// True once per new build. A fresh install (nothing stored) records the build and returns false.
+    public static func claimNewBuild(currentBuild: String, defaults: UserDefaults = .standard) -> Bool {
+        let stored = defaults.string(forKey: lastSeenBuildKey)
+        defaults.set(currentBuild, forKey: lastSeenBuildKey)
+        guard let stored else { return false }
+        return stored != currentBuild
+    }
+
     /// True only when a stored version exists and the current one is strictly newer.
     public static func shouldPresent(currentVersion: String, lastSeenVersion: String?) -> Bool {
         guard let lastSeenVersion else { return false }
