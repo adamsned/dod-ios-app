@@ -223,6 +223,7 @@ public final class RecipeDetailViewModel {
     /// `+Download` extension (T-620) can read it. The dependency
     /// surface is otherwise private to the view-model module.
     let dependencies: RecipeDetailDependencies
+    @ObservationIgnored var offlineSettings = OfflineSettings()  // DUT-131
 
     /// US-54 / T-932 — the on-device AI seam backing the "Summarize" affordance
     /// (App-injected in production; a ``FakeIntelligenceService`` in tests).
