@@ -49,6 +49,10 @@ extension SearchViewModel {
         searchGeneration &+= 1
         let generation = searchGeneration
 
+        // DUT-3101: answer from the on-device catalog when it's there (instant,
+        // offline-capable); otherwise fall through to the server search below.
+        if await performCatalogSearch(trimmed: trimmed, generation: generation) { return }
+
         // The local ingredient index works offline; the REST pass does not. We
         // try both and gracefully degrade (see the DUT-11 tier below).
         let online = await dependencies.isOnline()

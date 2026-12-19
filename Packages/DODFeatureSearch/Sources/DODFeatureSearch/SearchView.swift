@@ -158,6 +158,7 @@ public struct SearchView: View {
         // Y as every other tab (the title is the `DODScreenHeader` above).
         .dodHidesNavBar()
         .task {
+            await viewModel.warmSearchCatalog()  // DUT-3101: returns immediately
             await viewModel.loadCategoriesIfNeeded()
             await viewModel.refreshSavedRecipeIDs()  // T-765: state-aware menu on appear
         }

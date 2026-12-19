@@ -122,6 +122,13 @@ public protocol SearchDependencies: Sendable {
     /// `SearchViewModel.surpriseMe` then falls back to the in-memory
     /// `RandomRecipePicker` sample rather than leaving the button dead.
     func fetchRandomRecipe() async throws -> RecipeListItem
+
+    /// DUT-3101 — search the on-device catalog. `nil` while there is no catalog
+    /// yet (first launch, offline), which keeps the WordPress path. Default
+    /// `nil` keeps existing fake conformers on the server path.
+    func catalogSearch(query: String) async -> CatalogSearchResult?
+    /// DUT-3101 — start loading / refreshing the catalog without waiting.
+    func warmSearchCatalog() async
 }
 
 extension SearchDependencies {
@@ -137,6 +144,8 @@ extension SearchDependencies {
     public func fetchRandomRecipe() async throws -> RecipeListItem {
         throw WPClientError.underlying(message: "fetchRandomRecipe not wired")
     }
+    public func catalogSearch(query: String) async -> CatalogSearchResult? { nil }
+    public func warmSearchCatalog() async {}
 }
 
 public struct LiveSearchDependencies: SearchDependencies {
@@ -157,19 +166,23 @@ public struct LiveSearchDependencies: SearchDependencies {
     public typealias ShoppingListAppendHook =
         @Sendable (Recipe) async -> AddToShoppingListResult
     private let shoppingListAppend: ShoppingListAppendHook?
+    /// DUT-3101 — the on-device search catalog (shared across Search screens).
+    let catalog: SearchCatalogStore
 
     public init(
         client: WPRestClient,
         store: RecipeStore,
         monitor: NetworkMonitor,
         fetcher: RecipePageFetcher = RecipePageFetcher(),
-        shoppingListAppend: ShoppingListAppendHook? = nil
+        shoppingListAppend: ShoppingListAppendHook? = nil,
+        catalog: SearchCatalogStore = .shared
     ) {
         self.client = client
         self.store = store
         self.monitor = monitor
         self.fetcher = fetcher
         self.shoppingListAppend = shoppingListAppend
+        self.catalog = catalog
     }
 
     /// DUT-534 Part 2 — route to the App-wired appender, or `.couldntLoad` when
@@ -189,7 +202,10 @@ public struct LiveSearchDependencies: SearchDependencies {
     /// advanced it. `perPage` stays at the default `searchPageSize` (100) so
     /// paged pages match page 1's recall window (CL-120).
     public func searchMore(query: String, page: Int) async throws -> [RecipeListItem] {
-        try await client.search(query: query, page: page)
+        // DUT-3101: a catalog search already returned every match, so there is
+        // no page 2 to fetch; an empty page latches the paging end.
+        if await catalog.currentIndex() != nil { return [] }
+        return try await client.search(query: query, page: page)
     }
 
     /// v2 Search overhaul (1/3) — routes to `WPRestClient.randomPost()`
@@ -222,12 +238,31 @@ public struct LiveSearchDependencies: SearchDependencies {
         try await store.savedRecipeIDs()
     }
 
+    /// DUT-3101: cached categories first, then the catalog for posts never cached.
     public func categoryIDs(forRecipeIDs ids: [Int]) async throws -> [Int: [Int]] {
-        try await store.categoryIDs(forRecipeIDs: ids)
+        let cached = try await store.categoryIDs(forRecipeIDs: ids)
+        guard let index = await catalog.currentIndex() else { return cached }
+        return cached.merging(index.categoryIDs(forRecipeIDs: ids)) { cachedValue, _ in cachedValue }
     }
 
+    /// DUT-3101: cached cook times first, then the catalog's WPRM total time.
     public func totalSeconds(forRecipeIDs ids: [Int]) async throws -> [Int: Int] {
-        try await store.totalSeconds(forRecipeIDs: ids)
+        let cached = try await store.totalSeconds(forRecipeIDs: ids)
+        guard let index = await catalog.currentIndex() else { return cached }
+        return cached.merging(index.totalSeconds(forRecipeIDs: ids)) { cachedValue, _ in cachedValue }
+    }
+
+    public func catalogSearch(query: String) async -> CatalogSearchResult? {
+        await catalog.search(query, fetch: catalogFetch)
+    }
+
+    public func warmSearchCatalog() async {
+        _ = await catalog.readyIndex(fetch: catalogFetch)
+    }
+
+    private var catalogFetch: SearchCatalogStore.Fetch {
+        let client = client
+        return { try await client.searchCatalog() }
     }
 
     /// US-12 / AC-12.3 amendment / CL-106 (T-637): hydrate `totalSeconds`
@@ -244,7 +279,9 @@ public struct LiveSearchDependencies: SearchDependencies {
         guard !ids.isEmpty else { return [:] }
         var result: [Int: Int] = [:]
         // Drop ids that already have a cached total — no need to re-fetch.
-        let cached = (try? await store.totalSeconds(forRecipeIDs: ids)) ?? [:]
+        // DUT-3101: `totalSeconds` folds in the catalog's WPRM times, so a warm
+        // catalog skips the per-recipe HTML fetch below entirely.
+        let cached = (try? await totalSeconds(forRecipeIDs: ids)) ?? [:]
         for (id, seconds) in cached { result[id] = seconds }
         let pending = ids.filter { cached[$0] == nil }
         for id in pending {
