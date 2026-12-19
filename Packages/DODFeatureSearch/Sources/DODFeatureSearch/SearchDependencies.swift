@@ -122,6 +122,10 @@ public protocol SearchDependencies: Sendable {
     /// `SearchViewModel.surpriseMe` then falls back to the in-memory
     /// `RandomRecipePicker` sample rather than leaving the button dead.
     func fetchRandomRecipe() async throws -> RecipeListItem
+
+    /// DUT-1027: newest cached recipes (<= `limit`) used as the candidate pool for
+    /// on-device semantic search. Default `[]` keeps existing conformers compiling.
+    func recentCachedListItems(limit: Int) async throws -> [RecipeListItem]
 }
 
 extension SearchDependencies {
@@ -132,6 +136,7 @@ extension SearchDependencies {
         page <= 1 ? try await search(query: query) : []
     }
 
+    public func recentCachedListItems(limit: Int) async throws -> [RecipeListItem] { [] }
     public func savedRecipeIDs() async throws -> Set<Int> { [] }
     public func addToShoppingList(_ recipe: Recipe) async -> AddToShoppingListResult { .couldntLoad }
     public func fetchRandomRecipe() async throws -> RecipeListItem {
@@ -301,6 +306,11 @@ public struct LiveSearchDependencies: SearchDependencies {
     /// path is read-only and additive.
     public func cachedRecipeTitles() async throws -> [String] {
         try await store.cachedRecipeTitles()
+    }
+
+    public func recentCachedListItems(limit: Int) async throws -> [RecipeListItem] {
+        let ids = try await store.recentCachedRecipeIDs(limit: limit)
+        return try await store.listItems(forIDs: ids)
     }
 
     public func allCategories() async throws -> [DODDomain.Category] {
