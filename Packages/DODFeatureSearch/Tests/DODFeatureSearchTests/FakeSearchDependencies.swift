@@ -232,9 +232,15 @@ final class FakeSearchDependencies: SearchDependencies, @unchecked Sendable {
 
     // DUT-1027 — semantic search candidate pool.
     var recentCachedItems: [RecipeListItem] = []
+    var recentCachedShouldThrow = false
+    var recentCachedLimits: [Int] = []
 
     func recentCachedListItems(limit: Int) async throws -> [RecipeListItem] {
-        Array(recentCachedItems.prefix(limit))
+        recentCachedLimits.append(limit)
+        if recentCachedShouldThrow {
+            throw NSError(domain: "FakeSearchDependencies", code: -1027)
+        }
+        return Array(recentCachedItems.prefix(limit))
     }
 
     // DUT-1027 — `semanticRankResult` is what `semanticRank` returns (nil = unavailable).
