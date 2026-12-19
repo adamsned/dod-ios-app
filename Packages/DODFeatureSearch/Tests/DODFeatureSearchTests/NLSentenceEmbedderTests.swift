@@ -21,6 +21,19 @@ import Testing
         if let vector { #expect(!vector.isEmpty) }
     }
 
+    @Test func concurrentCallsReturnSameResult() async {
+        let embedder = NLSentenceEmbedder()
+        let expected = embedder.vector(for: "hearty chicken stew")
+        await withTaskGroup(of: [Double]?.self) { group in
+            for _ in 0..<50 {
+                group.addTask { embedder.vector(for: "hearty chicken stew") }
+            }
+            for await vector in group {
+                #expect(vector == expected)
+            }
+        }
+    }
+
     @Test func vectorLengthIsStable() {
         let embedder = NLSentenceEmbedder()
         guard
