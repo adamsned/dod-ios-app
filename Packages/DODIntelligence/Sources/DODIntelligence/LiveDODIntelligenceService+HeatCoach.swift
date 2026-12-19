@@ -1,5 +1,9 @@
 import Foundation
 
+#if os(iOS)
+import FoundationModels
+#endif
+
 extension LiveDODIntelligenceService {
 
     /// DUT-1884: system instructions for the Heat Coach follow-up session. Every
@@ -22,4 +26,25 @@ extension LiveDODIntelligenceService {
     ) -> String {
         "Oven: \(ovenDiameterInches) inch, \(isBaking ? "baking" : "roasting"). Question: \(question)"
     }
+
+    #if os(iOS)
+    /// One tool-calling turn. Any error, including a guardrail rejection, is `nil`.
+    @available(iOS 26, *)
+    static func generateHeatCoachAnswer(
+        _ question: String,
+        ovenDiameterInches: Int,
+        isBaking: Bool
+    ) async -> String? {
+        guard case .available = SystemLanguageModel.default.availability else { return nil }
+        let session = LanguageModelSession(tools: [CoalAdjustmentTool()], instructions: heatCoachInstructions)
+        let prompt = heatCoachPrompt(for: question, ovenDiameterInches: ovenDiameterInches, isBaking: isBaking)
+        do {
+            let reply = try await session.respond(to: prompt)
+            let text = reply.content.trimmingCharacters(in: .whitespacesAndNewlines)
+            return text.isEmpty ? nil : text
+        } catch {
+            return nil
+        }
+    }
+    #endif
 }
