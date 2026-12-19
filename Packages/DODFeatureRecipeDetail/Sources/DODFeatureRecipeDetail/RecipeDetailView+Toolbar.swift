@@ -56,6 +56,7 @@ extension RecipeDetailView {
                     .accessibilityIdentifier("dod.detail.addToCollection.menuItem")
                 }
                 .accessibilityLabel(viewModel.isSaved ? "Unsave recipe" : "Save recipe")
+                .accessibilityIdentifier("dod.detail.save")
                 // DUT-1388 — a Siri save of THIS recipe refreshes the glyph.
                 .onReceive(NotificationCenter.default.publisher(for: .dodSavedSetDidChange)) { note in
                     guard (note.object as? Int) == viewModel.listItem.id else { return }
@@ -108,6 +109,7 @@ extension RecipeDetailView {
                     )
                 }
                 .accessibilityLabel(viewModel.isDownloaded ? "Remove download" : "Download for offline use")
+                .accessibilityIdentifier("dod.detail.download")
 
                 // DUT-2945 — ONE Share glyph opens the app-styled Share menu
                 // (`RecipeShareMenuSheet`): the user picks WHAT to share (Recipe
