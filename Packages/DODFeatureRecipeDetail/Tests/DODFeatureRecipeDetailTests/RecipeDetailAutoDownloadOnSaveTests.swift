@@ -33,6 +33,42 @@ struct RecipeDetailAutoDownloadOnSaveTests {
         #expect(viewModel.snackbarMessage == "Saved.")
     }
 
+    @Test func unsavingDoesNotDownload() async {
+        let dependencies = FakeRecipeDetailDependencies()
+        dependencies.savedIDs = [640]
+        let viewModel = makeViewModel(dependencies: dependencies, keepOffline: true)
+        await viewModel.onAppear()
+
+        await viewModel.toggleSaved()
+
+        #expect(viewModel.isSaved == false)
+        #expect(dependencies.downloadCallCount[640, default: 0] == 0)
+    }
+
+    @Test func downloadFailureStaysSilent() async {
+        let dependencies = FakeRecipeDetailDependencies()
+        dependencies.downloadShouldFail = true
+        let viewModel = makeViewModel(dependencies: dependencies, keepOffline: true)
+        await viewModel.onAppear()
+
+        await viewModel.toggleSaved()
+
+        #expect(viewModel.isSaved == true)
+        #expect(viewModel.isDownloaded == false)
+        #expect(viewModel.snackbarMessage == "Saved.")
+    }
+
+    @Test func unloadedRecipeSkipsDownload() async {
+        let dependencies = FakeRecipeDetailDependencies()
+        let viewModel = makeViewModel(dependencies: dependencies, keepOffline: true)
+
+        await viewModel.toggleSaved()
+
+        #expect(viewModel.recipe == nil)
+        #expect(viewModel.isSaved == true)
+        #expect(dependencies.downloadCallCount.isEmpty)
+    }
+
     private func makeViewModel(
         dependencies: FakeRecipeDetailDependencies,
         keepOffline: Bool
