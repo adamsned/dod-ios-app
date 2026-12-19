@@ -22,3 +22,16 @@ struct CookStreakEntry: TimelineEntry {
         )
     )
 }
+
+/// Reads the App-Group cook log and produces the cook-streak timeline.
+struct CookStreakTimelineProvider {
+
+    /// Nil when the App Group isn't provisioned; the widget then shows empty stats.
+    private var store: WidgetSnapshotStore? {
+        WidgetSnapshotStore()
+    }
+
+    private func currentEntry(_ now: Date = Date()) -> CookStreakEntry {
+        CookStreakEntry(date: now, stats: store?.readCookStreakStats(now: now) ?? .empty)
+    }
+}
