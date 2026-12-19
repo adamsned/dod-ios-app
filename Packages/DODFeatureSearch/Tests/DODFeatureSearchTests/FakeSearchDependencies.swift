@@ -230,6 +230,13 @@ final class FakeSearchDependencies: SearchDependencies, @unchecked Sendable {
     var savedIDs: Set<Int> = []
     func savedRecipeIDs() async throws -> Set<Int> { savedIDs }
 
+    // DUT-1027 — semantic search candidate pool.
+    var recentCachedItems: [RecipeListItem] = []
+
+    func recentCachedListItems(limit: Int) async throws -> [RecipeListItem] {
+        Array(recentCachedItems.prefix(limit))
+    }
+
     // DUT-534 Part 2 — the Shopping List append seam. `shoppingListResult`
     // stubs what the appender returns; `appendedRecipes` records the (minimal,
     // list-item-derived) recipes the view model handed over.
