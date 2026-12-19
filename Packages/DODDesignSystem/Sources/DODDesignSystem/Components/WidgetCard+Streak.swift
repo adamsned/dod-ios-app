@@ -77,6 +77,11 @@ extension WidgetCard {
             self.cooksThisWeek = cooksThisWeek
         }
 
+        /// Always seven entries: missing days are `false`, extras are dropped.
+        nonisolated static func sevenDots(_ dots: [Bool]) -> [Bool] {
+            Array((dots + Array(repeating: false, count: 7)).prefix(7))
+        }
+
         nonisolated static func cooksText(_ count: Int) -> String {
             "\(count) cook\(count == 1 ? "" : "s") this week"
         }
@@ -85,6 +90,13 @@ extension WidgetCard {
             HStack(spacing: DODSpacing.xs) {
                 StreakSmall(streak: streak)
                 VStack(spacing: DODSpacing.xs) {
+                    HStack(spacing: DODSpacing.xxs) {
+                        ForEach(Array(Self.sevenDots(weekDots).enumerated()), id: \.offset) {
+                            Circle()
+                                .fill(DODColor.burntOrange.opacity($0.element ? 1 : 0.25))
+                                .frame(width: 10, height: 10)
+                        }
+                    }
                     Text(Self.cooksText(cooksThisWeek))
                         .font(.system(.caption, weight: .semibold))
                         .foregroundStyle(DODColor.label)
@@ -95,6 +107,15 @@ extension WidgetCard {
             }
         }
     }
+}
+
+#Preview("Streak — medium") {
+    WidgetCard.StreakMedium(
+        streak: 4,
+        weekDots: [true, false, true, true, false, false, false],
+        cooksThisWeek: 3
+    )
+    .frame(width: 338, height: 158)
 }
 
 #Preview("Streak — small") {
