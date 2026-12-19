@@ -3,6 +3,17 @@ import Testing
 @testable import DODIntelligence
 
 @Suite("Live Heat Coach") struct LiveHeatCoachTests {
+    @Test func liveAskNilWhenModelUnavailable() async {
+        let live = LiveDODIntelligenceService()
+        let answer = await live.askHeatCoach("windy at 6000ft?", ovenDiameterInches: 12, isBaking: false)
+        #expect(answer == nil)
+    }
+
+    @Test func liveAskNilForBlankQuestion() async {
+        let live = LiveDODIntelligenceService()
+        #expect(await live.askHeatCoach("", ovenDiameterInches: 12, isBaking: false) == nil)
+        #expect(await live.askHeatCoach("  \n ", ovenDiameterInches: 12, isBaking: true) == nil)
+    }
     @Test func promptStatesOvenAndBaking() {
         let prompt = LiveDODIntelligenceService.heatCoachPrompt(
             for: "windy?",
