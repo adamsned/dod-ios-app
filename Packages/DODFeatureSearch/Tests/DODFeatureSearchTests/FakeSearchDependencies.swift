@@ -267,4 +267,20 @@ final class FakeSearchDependencies: SearchDependencies, @unchecked Sendable {
         }
         return randomRecipe
     }
+
+    /// DUT-3101 — the on-device catalog. `nil` (default) keeps the server path,
+    /// so every pre-catalog test runs unchanged; seed a real
+    /// `SearchCatalogIndex` to drive the instant local path.
+    var catalog: SearchCatalogIndex?
+    var catalogSearches: [String] = []
+    var warmCatalogCount = 0
+
+    func catalogSearch(query: String) async -> CatalogSearchResult? {
+        catalogSearches.append(query)
+        return catalog?.search(query)
+    }
+
+    func warmSearchCatalog() async {
+        warmCatalogCount += 1
+    }
 }
