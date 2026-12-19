@@ -61,6 +61,42 @@ extension WidgetCard {
         .frame(width: 158, height: 158)
 }
 
+extension WidgetCard {
+
+    /// The wide streak card: streak on the left, this week's cooks on the right.
+    public struct StreakMedium: View {
+
+        public let streak: Int
+        /// One entry per day of the week, `true` when something was cooked.
+        public let weekDots: [Bool]
+        public let cooksThisWeek: Int
+
+        public init(streak: Int, weekDots: [Bool], cooksThisWeek: Int) {
+            self.streak = streak
+            self.weekDots = weekDots
+            self.cooksThisWeek = cooksThisWeek
+        }
+
+        nonisolated static func cooksText(_ count: Int) -> String {
+            "\(count) cook\(count == 1 ? "" : "s") this week"
+        }
+
+        public var body: some View {
+            HStack(spacing: DODSpacing.xs) {
+                StreakSmall(streak: streak)
+                VStack(spacing: DODSpacing.xs) {
+                    Text(Self.cooksText(cooksThisWeek))
+                        .font(.system(.caption, weight: .semibold))
+                        .foregroundStyle(DODColor.label)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.trailing, DODSpacing.md)
+            }
+        }
+    }
+}
+
 #Preview("Streak — small") {
     WidgetCard.StreakSmall(streak: 4)
         .frame(width: 158, height: 158)
