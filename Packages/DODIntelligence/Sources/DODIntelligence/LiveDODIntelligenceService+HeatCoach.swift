@@ -6,6 +6,21 @@ import FoundationModels
 
 extension LiveDODIntelligenceService {
 
+    public func askHeatCoach(_ question: String, ovenDiameterInches: Int, isBaking: Bool) async -> String? {
+        let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        #if os(iOS)
+        if #available(iOS 26, *) {
+            return await Self.generateHeatCoachAnswer(
+                trimmed,
+                ovenDiameterInches: ovenDiameterInches,
+                isBaking: isBaking
+            )
+        }
+        #endif
+        return nil
+    }
+
     /// DUT-1884: system instructions for the Heat Coach follow-up session. Every
     /// coal or time number must come from the `coalAdjustment` tool.
     static let heatCoachInstructions = """
