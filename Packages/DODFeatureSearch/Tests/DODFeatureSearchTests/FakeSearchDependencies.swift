@@ -237,6 +237,15 @@ final class FakeSearchDependencies: SearchDependencies, @unchecked Sendable {
         Array(recentCachedItems.prefix(limit))
     }
 
+    // DUT-1027 — `semanticRankResult` is what `semanticRank` returns (nil = unavailable).
+    var semanticRankResult: [RecipeListItem]?
+    var semanticRankCalls: [String] = []
+
+    func semanticRank(query: String, candidates: [RecipeListItem]) async -> [RecipeListItem]? {
+        semanticRankCalls.append(query)
+        return semanticRankResult
+    }
+
     // DUT-534 Part 2 — the Shopping List append seam. `shoppingListResult`
     // stubs what the appender returns; `appendedRecipes` records the (minimal,
     // list-item-derived) recipes the view model handed over.
