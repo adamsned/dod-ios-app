@@ -24,6 +24,16 @@ struct WhatsNewPresenter: ViewModifier {
         let current = WhatsNewGate.currentVersion()
         // Fresh install: baseline silently, so no backlog is shown.
         WhatsNewGate.baselineIfNeeded(currentVersion: current)
+        // DUT-3037: a new tester build shows its own items once (nothing on a fresh install or with no items).
+        if let notes = BuildWhatsNewNotes.pendingRelease(
+            version: current,
+            build: WhatsNewGate.currentBuild(),
+            items: BuildWhatsNewNotes.load()
+        ) {
+            WhatsNewGate.markSeen(current)
+            release = notes
+            return
+        }
         guard WhatsNewGate.shouldPresent(currentVersion: current, lastSeenVersion: WhatsNewGate.lastSeen()) else {
             return
         }
