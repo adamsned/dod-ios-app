@@ -70,6 +70,54 @@ import Testing
         #expect(deps.semanticRankCalls.isEmpty)
     }
 
+    @Test func unavailableRankerReturnsEmpty() async {
+        let deps = FakeSearchDependencies()
+        deps.recentCachedItems = [Self.makeItem(1)]
+        deps.semanticRankResult = nil
+        let viewModel = SearchViewModel(dependencies: deps, recentSearches: Self.scratchRecents())
+        let result = await viewModel.semanticFallbackIfEmpty(
+            merged: [],
+            contentMatches: [],
+            localItems: [],
+            trimmed: Self.sentence
+        )
+        #expect(result.isEmpty)
+        #expect(deps.recentCachedLimits == [SearchViewModel.semanticCandidateLimit])
+    }
+
+    @Test func emptyOrFailingCacheSkipsRanker() async {
+        let deps = FakeSearchDependencies()
+        deps.semanticRankResult = [Self.makeItem(1)]
+        let viewModel = SearchViewModel(dependencies: deps, recentSearches: Self.scratchRecents())
+        for shouldThrow in [false, true] {
+            deps.recentCachedShouldThrow = shouldThrow
+            let result = await viewModel.semanticFallbackIfEmpty(
+                merged: [],
+                contentMatches: [],
+                localItems: [],
+                trimmed: Self.sentence
+            )
+            #expect(result.isEmpty)
+        }
+        #expect(deps.semanticRankCalls.isEmpty)
+    }
+
+    @Test func veryLongQueryIsRanked() async {
+        let deps = FakeSearchDependencies()
+        deps.recentCachedItems = [Self.makeItem(1)]
+        deps.semanticRankResult = [Self.makeItem(1)]
+        let viewModel = SearchViewModel(dependencies: deps, recentSearches: Self.scratchRecents())
+        let query = String(repeating: "hearty chicken ", count: 500)
+        let result = await viewModel.semanticFallbackIfEmpty(
+            merged: [],
+            contentMatches: [],
+            localItems: [],
+            trimmed: query
+        )
+        #expect(result.map(\.id) == [1])
+        #expect(deps.semanticRankCalls == [query])
+    }
+
     static func makeItem(_ id: Int) -> RecipeListItem {
         RecipeListItem(
             id: id,
