@@ -23,6 +23,53 @@ import Testing
         #expect(deps.semanticRankCalls == [Self.sentence])
     }
 
+    @Test func keywordHitsSkipSemantic() async {
+        let deps = FakeSearchDependencies()
+        deps.recentCachedItems = [Self.makeItem(1)]
+        deps.semanticRankResult = [Self.makeItem(1)]
+        let viewModel = SearchViewModel(dependencies: deps, recentSearches: Self.scratchRecents())
+        let keyword = [Self.makeItem(9)]
+        let fromMerged = await viewModel.semanticFallbackIfEmpty(
+            merged: keyword,
+            contentMatches: [],
+            localItems: [],
+            trimmed: Self.sentence
+        )
+        let fromContent = await viewModel.semanticFallbackIfEmpty(
+            merged: [],
+            contentMatches: keyword,
+            localItems: [],
+            trimmed: Self.sentence
+        )
+        let fromLocal = await viewModel.semanticFallbackIfEmpty(
+            merged: [],
+            contentMatches: [],
+            localItems: keyword,
+            trimmed: Self.sentence
+        )
+        #expect(fromMerged.map(\.id) == [9])
+        #expect(fromContent.isEmpty)
+        #expect(fromLocal.isEmpty)
+        #expect(deps.semanticRankCalls.isEmpty)
+    }
+
+    @Test func keywordOrEmptyQuerySkipsSemantic() async {
+        let deps = FakeSearchDependencies()
+        deps.recentCachedItems = [Self.makeItem(1)]
+        deps.semanticRankResult = [Self.makeItem(1)]
+        let viewModel = SearchViewModel(dependencies: deps, recentSearches: Self.scratchRecents())
+        for query in ["chicken", ""] {
+            let result = await viewModel.semanticFallbackIfEmpty(
+                merged: [],
+                contentMatches: [],
+                localItems: [],
+                trimmed: query
+            )
+            #expect(result.isEmpty)
+        }
+        #expect(deps.semanticRankCalls.isEmpty)
+    }
+
     static func makeItem(_ id: Int) -> RecipeListItem {
         RecipeListItem(
             id: id,
