@@ -38,6 +38,21 @@ final class StreakWidgetSnapshotTests: XCTestCase {
         )
     }
 
+    func test_streakEmpty() {
+        let view = WidgetCard.StreakEmpty()
+            .frame(width: Self.smallSize.width, height: Self.smallSize.height)
+            .background(DODColor.surfaceElevated)
+        assertSnapshot(
+            of: view,
+            as: .image(
+                precision: 0.98,
+                perceptualPrecision: 0.97,
+                layout: .fixed(width: Self.smallSize.width, height: Self.smallSize.height)
+            ),
+            record: .missing
+        )
+    }
+
     func test_streakSmall() {
         let view = WidgetCard.StreakSmall(streak: 4)
             .frame(width: Self.smallSize.width, height: Self.smallSize.height)
