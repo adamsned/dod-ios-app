@@ -35,8 +35,12 @@ struct ReviewPromptCoordinatorTests {
         let date = Date(timeIntervalSince1970: 1_800_000_000)
         var fired = 0
         let coordinator = ReviewPromptCoordinator(
-            store: ReviewPromptStore(defaults: defaults), requestReview: {}, now: { date },
-            cookLog: log, onCookRecorded: { fired += 1 })
+            store: ReviewPromptStore(defaults: defaults),
+            requestReview: {},
+            now: { date },
+            cookLog: log,
+            onCookRecorded: { fired += 1 }
+        )
         coordinator.recordCompletedCookAndMaybePrompt(isCooking: false, hadRecentError: false)
         #expect(log.readCookDates() == [date])
         #expect(fired == 1)
