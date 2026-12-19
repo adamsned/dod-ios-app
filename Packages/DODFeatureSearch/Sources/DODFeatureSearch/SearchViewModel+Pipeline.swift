@@ -76,10 +76,19 @@ extension SearchViewModel {
         // Path A's tier ordering (exact → substring → fuzzy) survives the
         // union; Path B-only contributions append in WP's natural date-
         // desc order. See `CategoryNameMatcher` doc-comment for the rule.
-        let merged = mergeWithCategoryResults(
+        let keywordMerged = mergeWithCategoryResults(
             titleMerged: partition.titleMatches,
             categoryResults: fanOut.categoryResults
         )
+        // DUT-1027: natural-language query with zero keyword hits -> on-device
+        // semantic ranking over the cached recipes (no-op for ordinary queries).
+        let merged = await semanticFallbackIfEmpty(
+            merged: keywordMerged,
+            contentMatches: partition.contentMatches,
+            localItems: localItems,
+            trimmed: trimmed
+        )
+        guard generation == searchGeneration else { return }
 
         // DUT-11 + v2 Search overhaul (2/3): build the "Recipes Using <term>"
         // tier from the server content matches (WP relevance order) plus the
