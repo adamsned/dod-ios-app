@@ -13,4 +13,13 @@ extension LiveDODIntelligenceService {
         remind the cook to finish by feel. Do not discuss fixing a cook already in \
         progress.
         """
+
+    /// The single user turn: the baseline oven and style, then the question.
+    static func heatCoachPrompt(
+        for question: String,
+        ovenDiameterInches: Int,
+        isBaking: Bool
+    ) -> String {
+        "Oven: \(ovenDiameterInches) inch, \(isBaking ? "baking" : "roasting"). Question: \(question)"
+    }
 }
