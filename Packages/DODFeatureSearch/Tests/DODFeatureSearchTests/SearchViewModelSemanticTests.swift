@@ -118,6 +118,26 @@ import Testing
         #expect(deps.semanticRankCalls == [query])
     }
 
+    static func runSearch(_ deps: FakeSearchDependencies, query: String) async -> SearchViewModel {
+        let viewModel = SearchViewModel(dependencies: deps, recentSearches: scratchRecents())
+        viewModel.query = query
+        await viewModel.runImmediateSearch()
+        return viewModel
+    }
+
+    static func rankingDeps() -> FakeSearchDependencies {
+        let deps = FakeSearchDependencies()
+        deps.recentCachedItems = [makeItem(1), makeItem(2)]
+        deps.semanticRankResult = [makeItem(2), makeItem(1)]
+        return deps
+    }
+
+    @Test func performSearchShowsSemanticResults() async {
+        let viewModel = await Self.runSearch(Self.rankingDeps(), query: Self.sentence)
+        #expect(viewModel.state == .results)
+        #expect(viewModel.items.map(\.id) == [2, 1])
+    }
+
     static func makeItem(_ id: Int) -> RecipeListItem {
         RecipeListItem(
             id: id,
