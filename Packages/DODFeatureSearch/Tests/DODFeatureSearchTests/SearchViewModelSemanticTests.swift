@@ -183,6 +183,15 @@ import Testing
         #expect(viewModel.items.isEmpty)
     }
 
+    @Test func failedSearchWithoutRankerIsError() async {
+        let deps = Self.rankingDeps()
+        deps.searchShouldThrow = true
+        deps.semanticRankResult = nil
+        let viewModel = await Self.runSearch(deps, query: Self.sentence)
+        #expect(viewModel.state == .error)
+        #expect(viewModel.items.isEmpty)
+    }
+
     static func makeItem(_ id: Int) -> RecipeListItem {
         RecipeListItem(
             id: id,
