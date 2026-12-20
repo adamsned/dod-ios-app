@@ -7,12 +7,14 @@ import NaturalLanguage
 public struct NLSentenceEmbedder: SentenceEmbedder {
     /// Loaded once; the model is read-only after load.
     nonisolated(unsafe) private static let embedding = NLEmbedding.sentenceEmbedding(for: .english)
+    /// `NLEmbedding` is not documented as thread-safe, so calls take turns.
+    private static let lock = NSLock()
 
     public init() {}
 
     public func vector(for text: String) -> [Double]? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
-        return Self.embedding?.vector(for: trimmed)
+        return Self.lock.withLock { Self.embedding?.vector(for: trimmed) }
     }
 }

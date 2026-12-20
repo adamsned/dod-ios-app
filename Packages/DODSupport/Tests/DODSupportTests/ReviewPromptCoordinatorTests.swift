@@ -29,6 +29,23 @@ struct ReviewPromptCoordinatorTests {
         for _ in 0..<8 { coordinator.recordRecipeView() }
     }
 
+    @Test func recordingCompletedCookWritesCookLogAndFiresCallback() throws {
+        let defaults = try #require(UserDefaults(suiteName: "CookLogRecording-\(UUID().uuidString)"))
+        let log = WidgetSnapshotStore(defaults: defaults)
+        let date = Date(timeIntervalSince1970: 1_800_000_000)
+        var fired = 0
+        let coordinator = ReviewPromptCoordinator(
+            store: ReviewPromptStore(defaults: defaults),
+            requestReview: {},
+            now: { date },
+            cookLog: log,
+            onCookRecorded: { fired += 1 }
+        )
+        coordinator.recordCompletedCookAndMaybePrompt(isCooking: false, hadRecentError: false)
+        #expect(log.readCookDates() == [date])
+        #expect(fired == 1)
+    }
+
     @Test func belowThresholdsDoesNothing() throws {
         let (coordinator, cap) = try make()
         coordinator.maybePrompt(isCooking: false, hadRecentError: false)

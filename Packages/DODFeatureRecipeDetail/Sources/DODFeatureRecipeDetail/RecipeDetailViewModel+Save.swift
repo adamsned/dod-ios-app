@@ -12,6 +12,15 @@ extension RecipeDetailViewModel {
             if nowSaved {
                 await dependencies.sendTelemetry(.recipeSaved(recipeID: listItem.id))
                 snackbarMessage = "Saved."  // T-761 / CL-158 — lightweight favorite.
+                // DUT-131 — silently queue the full offline download when opted in.
+                if offlineSettings.keepSavedRecipesOffline, let recipe {
+                    do {
+                        _ = try await dependencies.downloadForOffline(recipe: recipe)
+                        isDownloaded = true
+                    } catch {
+                        DODLog.persistence.error("auto-download failed: \(String(describing: error))")
+                    }
+                }
             } else {
                 await dependencies.sendTelemetry(.recipeUnsaved(recipeID: listItem.id))
                 snackbarMessage = "Removed from saved."

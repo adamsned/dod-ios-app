@@ -122,6 +122,14 @@ public protocol SearchDependencies: Sendable {
     /// `SearchViewModel.surpriseMe` then falls back to the in-memory
     /// `RandomRecipePicker` sample rather than leaving the button dead.
     func fetchRandomRecipe() async throws -> RecipeListItem
+
+    /// DUT-1027: newest cached recipes (<= `limit`) used as the candidate pool for
+    /// on-device semantic search. Default `[]` keeps existing conformers compiling.
+    func recentCachedListItems(limit: Int) async throws -> [RecipeListItem]
+    /// DUT-1027: rank `candidates` against a natural-language `query` on-device.
+    /// `nil`/empty = low confidence or unavailable -> caller falls back to keyword
+    /// results. Default `nil`.
+    func semanticRank(query: String, candidates: [RecipeListItem]) async -> [RecipeListItem]?
 }
 
 extension SearchDependencies {
@@ -132,6 +140,8 @@ extension SearchDependencies {
         page <= 1 ? try await search(query: query) : []
     }
 
+    public func recentCachedListItems(limit: Int) async throws -> [RecipeListItem] { [] }
+    public func semanticRank(query: String, candidates: [RecipeListItem]) async -> [RecipeListItem]? { nil }
     public func savedRecipeIDs() async throws -> Set<Int> { [] }
     public func addToShoppingList(_ recipe: Recipe) async -> AddToShoppingListResult { .couldntLoad }
     public func fetchRandomRecipe() async throws -> RecipeListItem {
@@ -301,6 +311,15 @@ public struct LiveSearchDependencies: SearchDependencies {
     /// path is read-only and additive.
     public func cachedRecipeTitles() async throws -> [String] {
         try await store.cachedRecipeTitles()
+    }
+
+    public func recentCachedListItems(limit: Int) async throws -> [RecipeListItem] {
+        let ids = try await store.recentCachedRecipeIDs(limit: limit)
+        return try await store.listItems(forIDs: ids)
+    }
+
+    public func semanticRank(query: String, candidates: [RecipeListItem]) async -> [RecipeListItem]? {
+        SemanticRanker.rank(query: query, candidates: candidates, embedder: NLSentenceEmbedder())
     }
 
     public func allCategories() async throws -> [DODDomain.Category] {
