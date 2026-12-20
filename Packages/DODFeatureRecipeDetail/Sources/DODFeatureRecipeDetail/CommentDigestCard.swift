@@ -52,6 +52,30 @@ struct CommentDigestLoadedCard: View {
     }
 }
 
+/// DUT-1915: the digest card for every ``CommentDigestStore`` state.
+/// It is absent when there is nothing to show, never a dead control.
+struct CommentDigestCard: View {
+    let store: CommentDigestStore
+
+    var body: some View {
+        switch store.state {
+        case .idle, .unavailable:
+            EmptyView()
+        case .loading:
+            HStack(spacing: DODSpacing.sm) {
+                ProgressView()
+                    .tint(DODColor.accent)
+                Text("Reading the comments…")
+                    .dodFont(DODType.caption)
+                    .foregroundStyle(DODColor.labelSecondary)
+            }
+            .accessibilityElement(children: .combine)
+        case .loaded(let digest):
+            CommentDigestLoadedCard(digest: digest)
+        }
+    }
+}
+
 #Preview("Comment digest: loaded") {
     CommentDigestLoadedCard(digest: .canned).padding()
 }
