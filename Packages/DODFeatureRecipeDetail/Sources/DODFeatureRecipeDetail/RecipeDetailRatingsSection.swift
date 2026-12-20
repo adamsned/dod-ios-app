@@ -372,26 +372,6 @@ public struct RecipeDetailRatingsSection: View {
     // override helpers live in ``RecipeDetailRatingsSection+PhaseD.swift``
     // so this struct body stays under the SwiftLint `type_body_length`
     // cap (same extraction pattern as the retired `+AuthorFields.swift`).
-
-    // MARK: - Helpers
-
-    /// One `RelativeDateTimeFormatter` shared across every comment row rather
-    /// than allocated per call (mirrors `PublishedDateCaption` /
-    /// `FractionRenderer.fallbackFormatter`). `RelativeDateTimeFormatter` is
-    /// expensive to build, and `relativeDateString(_:)` runs once per row on
-    /// every render of the thread. `unitsStyle = .full` set once here.
-    private static let relativeDateFormatter: RelativeDateTimeFormatter = {
-        let formatter = RelativeDateTimeFormatter()
-        formatter.unitsStyle = .full
-        return formatter
-    }()
-
-    /// Cheap relative-date string shared by every row. Uses the shared
-    /// ``relativeDateFormatter`` so output respects the device locale
-    /// (e.g. "il y a 3 jours" on a French locale).
-    static func relativeDateString(_ date: Date) -> String {
-        relativeDateFormatter.localizedString(for: date, relativeTo: .now)
-    }
 }
 
 // CL-139 / Phase d — ``PostingAsHeader`` struct lives in
