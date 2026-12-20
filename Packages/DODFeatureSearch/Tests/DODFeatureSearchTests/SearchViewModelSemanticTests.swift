@@ -192,6 +192,19 @@ import Testing
         #expect(viewModel.items.isEmpty)
     }
 
+    @Test func blankQueryNeverReachesRanker() async {
+        let deps = Self.rankingDeps()
+        let viewModel = await Self.runSearch(deps, query: "   ")
+        #expect(viewModel.state == .idle)
+        #expect(deps.semanticRankCalls.isEmpty)
+    }
+
+    @Test func performSearchRanksVeryLongQuery() async {
+        let query = String(repeating: "hearty chicken ", count: 500) + "stew"
+        let viewModel = await Self.runSearch(Self.rankingDeps(), query: query)
+        #expect(viewModel.items.map(\.id) == [2, 1])
+    }
+
     static func makeItem(_ id: Int) -> RecipeListItem {
         RecipeListItem(
             id: id,
