@@ -18,6 +18,8 @@ struct CommentDigestLoadedCard: View {
                     .foregroundStyle(DODColor.label)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            section("Tips", digest.tips)
+            section("Gotchas", digest.gotchas)
             Text("Summarized on-device from reader comments.")
                 .dodFont(DODType.caption)
                 .foregroundStyle(DODColor.labelSecondary)
@@ -30,6 +32,23 @@ struct CommentDigestLoadedCard: View {
         )
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("commentDigestCard")
+    }
+
+    /// Rows are keyed by position because the model can repeat a line.
+    @ViewBuilder
+    private func section(_ title: String, _ lines: [String]) -> some View {
+        if !lines.isEmpty {
+            Text(title)
+                .dodFont(DODType.detail.weight(.semibold))
+                .foregroundStyle(DODColor.label)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(Array(lines.enumerated()), id: \.offset) { entry in
+                Text("• \(entry.element)")
+                    .dodFont(DODType.body)
+                    .foregroundStyle(DODColor.label)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 }
 
