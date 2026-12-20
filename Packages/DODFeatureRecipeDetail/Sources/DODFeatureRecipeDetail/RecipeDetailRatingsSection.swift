@@ -64,6 +64,9 @@ public struct RecipeDetailRatingsSection: View {
     /// `commenterForSheet` above).
     @State var pendingBlockComment: RecipeComment?
 
+    /// DUT-1023 — community-wisdom digest, created lazily from the VM's intelligence seam.
+    @State private var digestStore: CommentDigestStore?
+
     public init(viewModel: RecipeDetailViewModel) {
         self.viewModel = viewModel
     }
@@ -89,9 +92,19 @@ public struct RecipeDetailRatingsSection: View {
             Divider()
                 .padding(.vertical, DODSpacing.xs)
 
+            if let digestStore {
+                CommentDigestCard(store: digestStore)
+            }
+
             commentsList
         }
         .padding(.horizontal, DODSpacing.md)
+        .task(id: viewModel.comments.count) {
+            if digestStore == nil {
+                digestStore = CommentDigestStore(intelligence: viewModel.intelligence)
+            }
+            await digestStore?.refresh(comments: viewModel.comments)
+        }
         .padding(.vertical, DODSpacing.lg)
         .accessibilityElement(children: .contain)
         .sheet(isPresented: $showProfileSheet) {
