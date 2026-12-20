@@ -148,6 +148,24 @@ import Testing
         #expect(deps.semanticRankCalls.isEmpty)
     }
 
+    @Test func lowConfidenceRankGivesNoResults() async {
+        let deps = Self.rankingDeps()
+        deps.semanticRankResult = []
+        let viewModel = await Self.runSearch(deps, query: Self.sentence)
+        #expect(viewModel.state == .noResults)
+        #expect(viewModel.items.isEmpty)
+        #expect(deps.semanticRankCalls == [Self.sentence])
+    }
+
+    @Test func emptyCacheGivesNoResults() async {
+        let deps = Self.rankingDeps()
+        deps.recentCachedItems = []
+        let viewModel = await Self.runSearch(deps, query: Self.sentence)
+        #expect(viewModel.state == .noResults)
+        #expect(viewModel.items.isEmpty)
+        #expect(deps.semanticRankCalls.isEmpty)
+    }
+
     static func makeItem(_ id: Int) -> RecipeListItem {
         RecipeListItem(
             id: id,
