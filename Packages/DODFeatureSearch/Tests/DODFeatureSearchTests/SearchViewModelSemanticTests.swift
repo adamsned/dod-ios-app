@@ -138,6 +138,16 @@ import Testing
         #expect(viewModel.items.map(\.id) == [2, 1])
     }
 
+    @Test func performSearchKeepsKeywordResults() async {
+        let deps = Self.rankingDeps()
+        deps.results[Self.sentence] = [Self.makeItem(9)]
+        let viewModel = await Self.runSearch(deps, query: Self.sentence)
+        #expect(viewModel.state == .results)
+        #expect(viewModel.items.isEmpty)
+        #expect(viewModel.ingredientItems.map(\.id) == [9])
+        #expect(deps.semanticRankCalls.isEmpty)
+    }
+
     static func makeItem(_ id: Int) -> RecipeListItem {
         RecipeListItem(
             id: id,
