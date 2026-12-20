@@ -166,6 +166,23 @@ import Testing
         #expect(deps.semanticRankCalls.isEmpty)
     }
 
+    @Test func offlineSemanticHitShowsResults() async {
+        let deps = Self.rankingDeps()
+        deps.online = false
+        let viewModel = await Self.runSearch(deps, query: Self.sentence)
+        #expect(viewModel.state == .results)
+        #expect(viewModel.items.map(\.id) == [2, 1])
+    }
+
+    @Test func offlineWithoutRankerStaysOffline() async {
+        let deps = Self.rankingDeps()
+        deps.online = false
+        deps.semanticRankResult = nil
+        let viewModel = await Self.runSearch(deps, query: Self.sentence)
+        #expect(viewModel.state == .offline)
+        #expect(viewModel.items.isEmpty)
+    }
+
     static func makeItem(_ id: Int) -> RecipeListItem {
         RecipeListItem(
             id: id,
