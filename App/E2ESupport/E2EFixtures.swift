@@ -266,7 +266,7 @@ enum E2EFixtures {
 
     // MARK: - Comments (/wp/v2/comments)
 
-    /// The two canned comments — both authored on post 21238 (the corn recipe).
+    /// The three canned comments — all authored on post 21238 (the corn recipe).
     static let commentsJSONObjects: [[String: Any]] = [
         [
             "id": 6805, "post": 21238, "parent": 0, "author": 0, "author_name": "Maria",
@@ -283,6 +283,13 @@ enum E2EFixtures {
             "author_url": "", "date": "2026-05-05T09:10:00", "date_gmt": "2026-05-05T15:10:00",
             "content": ["rendered": "<p>Added a pinch of chili flakes and it was perfect. Thanks Ned!</p>"],
             "link": "https://www.dutchovendaddy.com/garlic-butter-skillet-corn/#comment-6806",
+            "status": "approved", "type": "comment",
+        ],
+        [
+            "id": 6807, "post": 21238, "parent": 0, "author": 0, "author_name": "Priya",
+            "author_url": "", "date": "2026-05-06T10:00:00", "date_gmt": "2026-05-06T16:00:00",
+            "content": ["rendered": "<p>Watch the heat near the end so the garlic does not burn.</p>"],
+            "link": "https://www.dutchovendaddy.com/garlic-butter-skillet-corn/#comment-6807",
             "status": "approved", "type": "comment",
         ],
     ]
