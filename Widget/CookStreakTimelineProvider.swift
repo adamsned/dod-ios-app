@@ -35,3 +35,26 @@ struct CookStreakTimelineProvider {
         CookStreakEntry(date: now, stats: store?.readCookStreakStats(now: now) ?? .empty)
     }
 }
+
+extension CookStreakTimelineProvider: TimelineProvider {
+
+    func placeholder(in context: Context) -> CookStreakEntry {
+        .placeholder
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (CookStreakEntry) -> Void) {
+        let entry = currentEntry()
+        completion(context.isPreview && !entry.stats.hasAnyCooks ? .placeholder : entry)
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<CookStreakEntry>) -> Void) {
+        let now = Date()
+        let midnight =
+            Calendar.current.nextDate(
+                after: now,
+                matching: DateComponents(hour: 0, minute: 0),
+                matchingPolicy: .nextTime
+            ) ?? now.addingTimeInterval(3600)
+        completion(Timeline(entries: [currentEntry(now)], policy: .after(midnight)))
+    }
+}
