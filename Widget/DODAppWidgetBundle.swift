@@ -20,6 +20,8 @@ import WidgetKit
 ///
 /// DUT-172 — `PinnedCollectionWidget` is a configurable medium/large widget pinned to a user-chosen collection.
 ///
+/// DUT-169 — ``CookStreakWidget`` (small + medium) shows the cook streak and this week's cooks.
+///
 /// DUT-560 — plus the iOS 18-only configurable ``CookingToolControl`` Control
 /// Center / Lock Screen control (user picks which cooking tool it opens),
 /// registered conditionally (see below).
@@ -38,6 +40,7 @@ struct DODAppWidgetBundle: WidgetBundle {
         LatestRecipeLockScreenWidget()
         SavedLockScreenWidget()
         CookingTipWidget()
+        CookStreakWidget()  // DUT-169 — cook streak + this week's cooks
         ShoppingListWidget()
         PinnedCollectionWidget()  // DUT-172 — configurable collection widget
         // DUT-560 (was DUT-480) — the configurable Control Center / Lock Screen
