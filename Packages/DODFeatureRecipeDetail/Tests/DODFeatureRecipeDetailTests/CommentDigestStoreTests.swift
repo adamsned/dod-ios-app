@@ -1,4 +1,5 @@
 import DODDomain
+import DODIntelligence
 import Foundation
 import Testing
 
@@ -27,8 +28,44 @@ enum CommentDigestFixtures {
     }
 }
 
+private actor BodyRecorder {
+    private(set) var calls: [[String]] = []
+    func record(_ bodies: [String]) { calls.append(bodies) }
+}
+
+private struct RecordingIntelligence: DODIntelligenceService {
+    let recorder: BodyRecorder
+    var isAvailable: Bool { true }
+    var supportsImageInput: Bool { false }
+
+    func suggestSubstitution(
+        for ingredient: String,
+        in context: RecipeContext?,
+        reason: SubstitutionReason?
+    ) async -> SubstitutionResult? { nil }
+    func summarize(_ text: String) async -> String? { nil }
+    func answer(_ question: String, imageData: Data?, recipeContext: String?) async -> String? { nil }
+
+    func summarizeComments(_ comments: [String]) async -> CommentDigest? {
+        await recorder.record(comments)
+        return .canned
+    }
+}
+
 @MainActor
 struct CommentDigestStoreTests {
+    @Test
+    func refreshIgnoresHeldCommentsInThreshold() async {
+        let recorder = BodyRecorder()
+        let store = CommentDigestStore(intelligence: RecordingIntelligence(recorder: recorder))
+        let held = (10..<15).map {
+            CommentDigestFixtures.comment(id: $0, body: "held \($0)", status: .hold)
+        }
+
+        await store.refresh(comments: CommentDigestFixtures.approved(3) + held)
+
+        #expect(await recorder.calls == [["body 0", "body 1", "body 2"]])
+    }
     @Test
     func approvedBodiesExcludesHeldSpamTrash() {
         let comments = [
