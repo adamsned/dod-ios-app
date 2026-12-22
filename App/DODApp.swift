@@ -95,6 +95,10 @@ struct DODApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(dependencies: dependencies)
+                // DUT-1008 — "Share Your Win" drafts its caption on device.
+                .environment(\.momentCaptioner) { [intelligence = dependencies.intelligenceService()] request in
+                    await intelligence.captionMoment(request)
+                }
         }
     }
 
