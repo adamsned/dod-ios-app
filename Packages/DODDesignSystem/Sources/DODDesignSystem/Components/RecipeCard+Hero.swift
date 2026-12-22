@@ -20,6 +20,10 @@ extension RecipeCard {
     /// weight for the editorial register.
     var titleFont: Font { DODType.displayMedium }
 
+    /// DUT-2919 — taller photo and body-size excerpt on iPad; iPhone is unchanged.
+    var heroHeight: CGFloat { horizontalSizeClass == .regular ? 180 : 140 }
+    var excerptFont: Font { horizontalSizeClass == .regular ? DODType.body : DODType.caption }
+
     /// The 140pt fixed-height hero crop, keeping every gallery card a uniform
     /// size. `DUT-195` — `ReliableImage` (not `AsyncImage`, which dropped
     /// thumbnails on scroll). The card's outer `clipShape` rounds the top.
@@ -40,7 +44,7 @@ extension RecipeCard {
                     .background(DODColor.surface)
             }
         }
-        .frame(height: 140)
+        .frame(height: heroHeight)
         .clipped()
     }
 }
