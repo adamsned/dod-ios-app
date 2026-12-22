@@ -30,3 +30,14 @@ struct ShoppingListAddItemField: View {
         text = ""
     }
 }
+
+extension View {
+    /// Pins the add-item field under the list and the empty state alike.
+    func shoppingAddItemBar(_ viewModel: ShoppingListViewModel, animation: Animation?) -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            ShoppingListAddItemField { text in
+                withAnimation(animation) { viewModel.addItem(text: text) }
+            }
+        }
+    }
+}

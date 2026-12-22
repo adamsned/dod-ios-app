@@ -37,11 +37,11 @@ struct RecipeOfTheDayCard: View {
     var body: some View {
         Button(action: onTap) {
             layout
-            .clipShape(RoundedRectangle(cornerRadius: DODRadius.standard, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: DODRadius.standard, style: .continuous)
-                    .stroke(DODColor.burntOrange, lineWidth: 2)
-            )
+                .clipShape(RoundedRectangle(cornerRadius: DODRadius.standard, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: DODRadius.standard, style: .continuous)
+                        .stroke(DODColor.burntOrange, lineWidth: 2)
+                )
         }
         .buttonStyle(.dodPressable)
         .accessibilityElement(children: .ignore)

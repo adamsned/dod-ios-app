@@ -77,12 +77,7 @@ public struct ShoppingListView: View {
 
     public var body: some View {
         content
-            // DUT-3155 — pinned under the list and the empty state alike.
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                ShoppingListAddItemField { text in
-                    withAnimation(reduceMotion ? nil : .default) { viewModel.addItem(text: text) }
-                }
-            }
+            .shoppingAddItemBar(viewModel, animation: reduceMotion ? nil : .default)  // DUT-3155
             .background(DODColor.surface)
             .navigationTitle("Shopping List")
             .toolbar { shareToolbar }

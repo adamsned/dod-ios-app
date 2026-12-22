@@ -9,11 +9,6 @@ import SwiftUI
 import UIKit
 #endif
 
-extension EnvironmentValues {
-    /// DUT-1008 — on-device caption for "Share Your Win"; the App injects it. `nil` keeps the stock caption.
-    @Entry public var momentCaptioner: (@Sendable (MomentCaptionRequest) async -> String?)?
-}
-
 /// A single Cooking Journal entry as an editable, personal "page" (CL-273): the
 /// cook's photo, the dish + date, and a free-form **reflection** the cook writes
 /// about how it went. Pure memory-keeping — `onSave` routes to
@@ -378,12 +373,6 @@ extension CookJournalEntryView {
             pngData: data,
             caption: Self.shareCaption(drafted: drafted, entry: live, fallback: content.shareCaption)
         )
-    }
-
-    /// The drafted caption with the dish and attribution, or `fallback` when the model gave nothing.
-    static func shareCaption(drafted: String?, entry: CookLogEntry, fallback: String) -> String {
-        guard let drafted, !drafted.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return fallback }
-        return CookMomentShareTextFormatter.text(caption: drafted, entry: entry) + "\n" + CookWinCardContent.attribution
     }
 
     /// DUT-514 — delete this entry, then pop back to the journal (which reloads +
