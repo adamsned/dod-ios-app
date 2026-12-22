@@ -1,4 +1,5 @@
 import DODDesignSystem
+import DODIntelligence
 import DODPersistence
 import DODSupport
 import PhotosUI
@@ -40,6 +41,7 @@ struct CookJournalEntryView: View {
     /// while never materializing the full-res bitmap on the main actor.
     @State private var photoLoader = CookThumbnailLoader(maxPixel: CookJournalEntryView.detailPhotoMaxPixel)
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.momentCaptioner) private var momentCaptioner
 
     @State var note: String
     /// What's shown in the photo slot (existing photo, or a freshly picked one).
@@ -113,7 +115,7 @@ extension CookJournalEntryView {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {
-                    shareWin()
+                    Task { await shareWin() }
                 } label: {
                     Label("Share Your Win", systemImage: "square.and.arrow.up")
                 }
@@ -353,7 +355,7 @@ extension CookJournalEntryView {
 
     /// DUT-966 — render the card from the CURRENT note + photo and present the share sheet.
     @MainActor
-    private func shareWin() {
+    private func shareWin() async {
         let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
         let live = CookLogEntry(
             id: entry.id,
@@ -366,7 +368,11 @@ extension CookJournalEntryView {
         )
         let content = CookWinCardContent(entry: live)
         guard let data = CookWinCardRenderer.pngData(content: content, photo: displayImage) else { return }
-        shareItem = CookWinShareItem(pngData: data, caption: content.shareCaption)
+        let drafted = await momentCaptioner?(MomentCaptionRequest(entry: live, imageData: pendingImageData))
+        shareItem = CookWinShareItem(
+            pngData: data,
+            caption: Self.shareCaption(drafted: drafted, entry: live, fallback: content.shareCaption)
+        )
     }
 
     /// DUT-514 — delete this entry, then pop back to the journal (which reloads +

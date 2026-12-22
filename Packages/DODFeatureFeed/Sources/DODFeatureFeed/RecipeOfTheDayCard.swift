@@ -8,6 +8,7 @@ struct RecipeOfTheDayCard: View {
     let item: RecipeListItem
     var isArticle = false
     let onTap: () -> Void
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     /// DUT-2894 — "Recipe of the Day" / "Article of the Day" (the eyebrow shows
     /// it uppercased; VoiceOver reads it as written).
@@ -35,15 +36,12 @@ struct RecipeOfTheDayCard: View {
 
     var body: some View {
         Button(action: onTap) {
-            ZStack(alignment: .bottomLeading) {
-                heroImageLayer
-                textOverlay
-            }
-            .clipShape(RoundedRectangle(cornerRadius: DODRadius.standard, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: DODRadius.standard, style: .continuous)
-                    .stroke(DODColor.burntOrange, lineWidth: 2)
-            )
+            layout
+                .clipShape(RoundedRectangle(cornerRadius: DODRadius.standard, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: DODRadius.standard, style: .continuous)
+                        .stroke(DODColor.burntOrange, lineWidth: 2)
+                )
         }
         .buttonStyle(.dodPressable)
         .accessibilityElement(children: .ignore)
@@ -54,7 +52,26 @@ struct RecipeOfTheDayCard: View {
 }
 
 extension RecipeOfTheDayCard {
-    fileprivate var heroImageLayer: some View {
+    /// DUT-2920 — iPad puts the photo beside the text so it isn't cropped to a strip; iPhone stays stacked.
+    @ViewBuilder
+    fileprivate var layout: some View {
+        if horizontalSizeClass == .regular {
+            HStack(spacing: 0) {
+                heroImageLayer(height: 300)
+                textOverlay
+                    .frame(maxWidth: 340, maxHeight: .infinity)
+                    .background(DODColor.surfaceElevated)
+            }
+            .frame(height: 300)
+        } else {
+            ZStack(alignment: .bottomLeading) {
+                heroImageLayer(height: 220)
+                textOverlay
+            }
+        }
+    }
+
+    fileprivate func heroImageLayer(height: CGFloat) -> some View {
         ReliableImage(url: item.heroImage) { phase in
             switch phase {
             case .empty:
@@ -69,7 +86,7 @@ extension RecipeOfTheDayCard {
                     .background(DODColor.surface)
             }
         }
-        .frame(height: 220)
+        .frame(height: height)
         .frame(maxWidth: .infinity)
         .clipped()
     }

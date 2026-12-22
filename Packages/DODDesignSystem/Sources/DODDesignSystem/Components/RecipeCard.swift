@@ -38,6 +38,8 @@ public struct RecipeCard: View {
         self.isDownloaded = isDownloaded
     }
 
+    @Environment(\.horizontalSizeClass) var horizontalSizeClass
+
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             heroSection
@@ -108,7 +110,7 @@ public struct RecipeCard: View {
                 .dodFont(titleFont)
                 .lineLimit(2, reservesSpace: true)
             Text(verbatim: " ")
-                .dodFont(DODType.caption)
+                .dodFont(excerptFont)
                 .lineLimit(2, reservesSpace: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -140,7 +142,7 @@ public struct RecipeCard: View {
     /// The excerpt run, shared across the `ViewThatFits` line-count variants.
     private var excerptText: some View {
         Text(excerpt)
-            .dodFont(DODType.caption)
+            .dodFont(excerptFont)
             .foregroundStyle(DODColor.labelSecondary)
             .frame(maxWidth: .infinity, alignment: .topLeading)
     }

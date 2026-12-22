@@ -17,6 +17,10 @@ public enum DODContentWidth {
     /// bounded so an external display / very wide canvas doesn't stretch the
     /// two columns absurdly far apart.
     public static let wide: CGFloat = 1040
+
+    /// DUT-2917 — gallery card width range on regular-width screens.
+    public static let cardMinimum: CGFloat = 232
+    public static let cardMaximum: CGFloat = 320
 }
 
 extension View {

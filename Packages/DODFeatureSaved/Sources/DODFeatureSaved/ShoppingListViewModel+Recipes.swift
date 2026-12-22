@@ -63,3 +63,11 @@ extension ShoppingListViewModel {
     // The append de-dup lives in `+Dedup`, the metric-preference rewrite in
     // `+MetricPreference`, and the CL-82 mock fixture in `+Mock`.
 }
+
+extension ShoppingListViewModel {
+    /// DUT-3155 — a typed line, saved through the store (same dedup as Siri's) then re-read.
+    func addItem(text: String) {
+        guard let store, store.addItem(text: text, recipeTitle: "My Items") else { return }
+        reloadFromStore()
+    }
+}

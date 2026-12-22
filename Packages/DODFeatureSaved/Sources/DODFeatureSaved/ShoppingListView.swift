@@ -77,6 +77,7 @@ public struct ShoppingListView: View {
 
     public var body: some View {
         content
+            .shoppingAddItemBar(viewModel, animation: reduceMotion ? nil : .default)  // DUT-3155
             .background(DODColor.surface)
             .navigationTitle("Shopping List")
             .toolbar { shareToolbar }
