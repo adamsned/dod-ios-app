@@ -97,7 +97,7 @@ public final class ShoppingListViewModel {
     /// Backing persistence for the list (DUT-488). `nil` for the mock / preview
     /// inits and for any environment where the App Group suite can't be opened —
     /// in that case the list is in-memory-only exactly as it was under CL-82.
-    private let store: ShoppingListStore?
+    let store: ShoppingListStore?
 
     /// v2 on-device AI seam (App-injected ``LiveDODIntelligenceService`` in
     /// production; a ``FakeIntelligenceService`` in tests / previews). `nil`
