@@ -162,4 +162,16 @@ import Testing
         viewModel.searchText = "chicken"
         #expect(viewModel.displayedRecipes.isEmpty)
     }
+
+    // MARK: - Sort (DUT-3197)
+
+    @Test func defaultSortKeepsIncomingOrder() async {
+        let (viewModel, _) = await loadedViewModel(recipes: [
+            makeRecipe(id: 1, title: "Zucchini"),
+            makeRecipe(id: 2, title: "apple"),
+            makeRecipe(id: 3, title: "Brisket"),
+        ])
+        #expect(viewModel.sort == .recent)
+        #expect(viewModel.displayedRecipes.map(\.id) == [1, 2, 3])
+    }
 }

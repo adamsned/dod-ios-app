@@ -57,6 +57,10 @@ public final class SavedViewModel {
     /// Composes WITH the collection shelf selection and ``searchText``.
     public var typeFilter: SavedTypeFilter = .all
 
+    /// DUT-3197 — the active ordering. `displayedRecipes` applies it after the
+    /// collection, type and search filters.
+    public var sort: SavedSort = .recent
+
     /// DUT-105 — `internal` (not `private`) so the collections logic in
     /// `SavedViewModel+Collections.swift` can reach it from its own file.
     let dependencies: SavedDependencies
