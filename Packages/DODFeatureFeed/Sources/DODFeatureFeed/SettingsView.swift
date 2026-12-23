@@ -62,10 +62,6 @@ public struct SettingsView: View {
     // drives the share `.sheet(item:)` (see `SettingsView+Export.swift`).
     @State var isExporting = false
     @State var exportItem: ExportShareItem?
-    // ⚠️ DEV DEBUG — strip before public; see SettingsView+DevDebug.swift.
-    @AppStorage(DevDebug.unlockedKey) var devDebugUnlocked = false
-    @AppStorage(DevDebug.forceShowOwnerUIKey) var devForceShowOwnerUI = false
-    @State var devDebugIsOwner = false
     @AppStorage(Self.appearanceAppliesToWidgetsKey) var appearanceAppliesToWidgets = false
 
     public init(
@@ -328,7 +324,7 @@ public struct SettingsView: View {
             }
             .listRowBackground(DODColor.surfaceElevated)
 
-            // About + Dev Debug + version footer (split into `SettingsView+About.swift`
+            // About + version footer (split into `SettingsView+About.swift`
             // to keep this file under the SwiftLint 400-line `file_length` cap).
             aboutAndVersionSections
         }
@@ -342,7 +338,6 @@ public struct SettingsView: View {
         .sensoryFeedback(.success, trigger: viewModel.cacheClearSuccessCount)
         // DUT-162 — present the export file in the system share sheet (iOS-only).
         .exportDataShareSheet($exportItem)
-        .task { devDebugIsOwner = OwnerGate.isCurrentUserOwner() }  // ⚠️ DEV DEBUG
 
         #if os(iOS)
         baseList.listStyle(.insetGrouped)

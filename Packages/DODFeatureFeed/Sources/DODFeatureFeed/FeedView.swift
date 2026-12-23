@@ -73,9 +73,6 @@ public struct FeedView: View {
     @State private var recipeOfTheDay: RecipeOfTheDayModel?
     /// DUT-972 — the weekly cook streak, loaded from the cook log; nil hides the card.
     @State var streakStatus: StreakNudge.Status?
-    /// ⚠️ DEV DEBUG (strip before public release — see DevDebug.swift) — the
-    /// Settings "Dev Debug" toggle force-shows this owner UI for design review.
-    @AppStorage(DevDebug.forceShowOwnerUIKey) private var devForceShowOwnerUI = false
     /// Daddy Mode (Phase 1, cosmetic) — presents the honest compose placeholder.
     @State private var showingComposeSheet = false
     /// DUT-2923 — the gallery card with hardware-keyboard focus; internal so `+ShoppingList` can bind it.
@@ -221,9 +218,7 @@ public struct FeedView: View {
     /// authorizes nothing. Hidden entirely for non-owners.
     @ViewBuilder
     private var composeButton: some View {
-        // ⚠️ DEV DEBUG (strip before public release) — `devForceShowOwnerUI`
-        // reveals this owner button for design review; it stays a placeholder.
-        if isOwnerComposer || devForceShowOwnerUI {
+        if isOwnerComposer {
             Button {
                 showingComposeSheet = true
             } label: {
