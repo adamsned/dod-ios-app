@@ -307,6 +307,24 @@ public final class ShoppingListViewModel {
         persist()
     }
 
+    /// DUT-3195 — correct a row's text. Trims; blank or unchanged does nothing. The row keeps its
+    /// id (so checked state survives) and recipeTitle; the aisle is re-classified from the new text.
+    public func editItem(_ item: Item, text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty,
+            let index = items.firstIndex(where: { $0.id == item.id }),
+            items[index].ingredientText != trimmed
+        else { return }
+        items[index] = Item(
+            id: item.id,
+            ingredientText: trimmed,
+            recipeTitle: items[index].recipeTitle,
+            aisle: IngredientAisleClassifier.classify(trimmed)
+        )
+        rebuildVisibleItems()
+        persist()
+    }
+
     /// Append more recipes' ingredients to the list in place (DUT-487 / T-906).
     /// Explodes + classifies each recipe's ingredients into per-recipe rows and
     /// appends them, keeping every existing row.
