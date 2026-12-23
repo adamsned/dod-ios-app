@@ -307,6 +307,7 @@ public final class ShoppingListViewModel {
         persist()
     }
 
+ HEAD
     /// DUT-3195 — correct a row's text. Trims; blank or unchanged does nothing. The row keeps its
     /// id (so checked state survives) and recipeTitle; the aisle is re-classified from the new text.
     public func editItem(_ item: Item, text: String) {
@@ -321,6 +322,21 @@ public final class ShoppingListViewModel {
             recipeTitle: items[index].recipeTitle,
             aisle: IngredientAisleClassifier.classify(trimmed)
         )
+    /// `true` when at least one still-visible row is checked (DUT-3194). Drives
+    /// whether the "Clear Checked" toolbar item is shown.
+    public var hasCheckedItems: Bool {
+        visibleItems.contains { checkedIDs.contains($0.id) }
+    }
+
+    /// Remove every checked row (DUT-3194), keeping the unchecked rows in their
+    /// original order. Empties `checkedIDs`, rebuilds the visible rows and
+    /// persists. A no-op when nothing is checked.
+    public func clearChecked() {
+        guard !checkedIDs.isEmpty else { return }
+        let doomed = checkedIDs
+        items.removeAll { doomed.contains($0.id) }
+        checkedIDs.removeAll()
+ origin/main
         rebuildVisibleItems()
         persist()
     }
