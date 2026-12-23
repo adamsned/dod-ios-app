@@ -7,6 +7,22 @@ import Foundation
 // core `SavedViewModel` stays under the file-length cap. (Stored state —
 // `searchText`, `typeFilter` — lives on the class itself, since `@Observable`
 // can only track stored properties declared there.)
+/// DUT-3197 — how the Saved list is ordered after search and type filtering.
+/// Mirrors Android's `SavedSort` (Recent / A–Z). `recent` keeps the incoming
+/// (most recently saved first) order.
+public enum SavedSort: String, CaseIterable, Sendable {
+    case recent
+    case alphabetical
+
+    /// Menu label for this ordering.
+    public var title: String {
+        switch self {
+        case .recent: return "Recently Saved"
+        case .alphabetical: return "A–Z"
+        }
+    }
+}
+
 extension SavedViewModel {
 
     /// DUT-1339 — the type/state filter a chip selects. Each case is a single
