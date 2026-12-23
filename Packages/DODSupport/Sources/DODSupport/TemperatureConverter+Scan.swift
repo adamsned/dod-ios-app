@@ -36,7 +36,9 @@ extension TemperatureConverter {
             return rangeMatch
         }
         // Single form: "<value><unit>".
-        guard let unit = readUnitSuffix(in: text, from: first.range.upperBound) else {
+        guard let unit = readUnitSuffix(in: text, from: first.range.upperBound),
+              !isCupAbbreviation(text[first.range.upperBound..<unit.end], after: first)
+        else {
             return nil
         }
         return Match(
@@ -57,7 +59,8 @@ extension TemperatureConverter {
         guard
             let separatorEnd = readRangeSeparator(in: text, from: first.range.upperBound),
             let second = readNumber(in: text, from: separatorEnd),
-            let unit = readUnitSuffix(in: text, from: second.range.upperBound)
+            let unit = readUnitSuffix(in: text, from: second.range.upperBound),
+            !isCupAbbreviation(text[second.range.upperBound..<unit.end], after: second)
         else {
             return nil
         }
@@ -69,6 +72,11 @@ extension TemperatureConverter {
             unitSuffix: String(text[second.range.upperBound..<unit.end]),
             range: start..<unit.end
         )
+    }
+
+    /// "2 c. broth" is cups: a bare lowercase `c` means Celsius only on an oven-sized number.
+    private static func isCupAbbreviation(_ suffix: Substring, after value: Value) -> Bool {
+        value.magnitude < 90 && suffix.trimmingCharacters(in: .whitespaces) == "c"
     }
 
     // MARK: - Number scanning

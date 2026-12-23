@@ -64,6 +64,7 @@ public struct ShoppingListView: View {
     /// DUT — gate the new empty↔list crossfade so it's skipped under Reduce
     /// Motion (the mutation still applies instantly, just without the animation).
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     public init(
         viewModel: ShoppingListViewModel,
@@ -110,13 +111,11 @@ public struct ShoppingListView: View {
             } message: {
                 Text("This removes every item. You can build a new list from your saved recipes.")
             }
-            // DUT-534 — re-read the persisted list on every appear so an
-            // EXTERNAL append (an "Add to Shopping List" from Recipe Detail or a
-            // Feed/Search card, which writes straight to `ShoppingListStore`)
-            // surfaces here, and the in-memory state matches the store BEFORE any
-            // in-list mutation persists — otherwise the next toggle/clear would
-            // persist a stale snapshot and clobber the external append.
+            // DUT-534 — re-read the persisted list so an external write (Recipe Detail,
+            // Siri, the widget) is in memory BEFORE an in-list change persists over it.
+            // Siri and the widget write while backgrounded, when `onAppear` does not refire.
             .onAppear { viewModel.reloadFromStore() }
+            .onChange(of: scenePhase) { if $1 == .active { viewModel.reloadFromStore() } }
             // DUT-487 — while hydrating the picked recipes, dim + disable the
             // list and float a spinner so the user sees the list is building
             // (a never-opened recipe needs a detail fetch to get its ingredients).
