@@ -11,6 +11,7 @@ struct CollectionSheets: ViewModifier {
     @Binding var recipeForCollection: Recipe?
     @Binding var showingNewCollection: Bool
     @Binding var renamingCollection: RecipeCollection?
+    @Binding var pendingCollectionDelete: RecipeCollection?
 
     func body(content: Content) -> some View {
         content
@@ -24,6 +25,8 @@ struct CollectionSheets: ViewModifier {
                         Task { await viewModel.setCollections(forRecipe: recipe.id, to: ids) }
                     }
                 )
+                // DUT-3257 — inline create fails while this sheet covers the tab.
+                .modifier(CollectionErrorAlert(viewModel: viewModel, isActive: true))
             }
             .sheet(isPresented: $showingNewCollection) {
                 CollectionNameSheet(
@@ -44,5 +47,43 @@ struct CollectionSheets: ViewModifier {
                     }
                 )
             }
+            // DUT-3257 — deleting is destructive and has no undo, so ask first.
+            .confirmationDialog(
+                "Delete \"\(pendingCollectionDelete?.name ?? "")\"?",
+                isPresented: Binding(
+                    get: { pendingCollectionDelete != nil },
+                    set: { if !$0 { pendingCollectionDelete = nil } }
+                ),
+                titleVisibility: .visible,
+                presenting: pendingCollectionDelete
+            ) { collection in
+                Button("Delete", role: .destructive) {
+                    Task { await viewModel.deleteCollection(id: collection.id) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: { _ in
+                Text("Your saved recipes stay saved.")
+            }
+            .modifier(CollectionErrorAlert(viewModel: viewModel, isActive: recipeForCollection == nil))
+    }
+}
+
+/// DUT-3257 — surfaces a failed collection create/rename/delete. `isActive`
+/// picks which of the tab or the covering sheet presents it.
+private struct CollectionErrorAlert: ViewModifier {
+
+    let viewModel: SavedViewModel
+    let isActive: Bool
+
+    func body(content: Content) -> some View {
+        content.alert(
+            viewModel.collectionErrorMessage ?? "",
+            isPresented: Binding(
+                get: { isActive && viewModel.collectionErrorMessage != nil },
+                set: { if !$0 { viewModel.collectionErrorMessage = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) {}
+        }
     }
 }

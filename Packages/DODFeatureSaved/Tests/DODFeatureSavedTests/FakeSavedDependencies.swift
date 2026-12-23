@@ -134,6 +134,7 @@ final class FakeSavedDependencies: SavedDependencies, @unchecked Sendable {
     }
 
     func createCollection(name: String) async throws -> RecipeCollection {
+        if shouldFail { throw URLError(.unknown) }
         let created = RecipeCollection(
             id: UUID(),
             name: name,
@@ -146,12 +147,14 @@ final class FakeSavedDependencies: SavedDependencies, @unchecked Sendable {
     }
 
     func renameCollection(id: UUID, name: String) async throws {
+        if shouldFail { throw URLError(.unknown) }
         storedCollections = storedCollections.map { collection in
             collection.id == id ? collection.withMembership(name: name) : collection
         }
     }
 
     func deleteCollection(id: UUID) async throws {
+        if shouldFail { throw URLError(.unknown) }
         storedCollections.removeAll { $0.id == id }
     }
 

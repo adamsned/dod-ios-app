@@ -20,6 +20,8 @@ public struct SavedView: View {
     @State private var showingNewCollection = false
     /// DUT-105 — the collection being renamed (nil = none), from a chip's menu.
     @State private var renamingCollection: RecipeCollection?
+    /// DUT-3257 — the collection awaiting delete confirmation (nil = none).
+    @State private var pendingCollectionDelete: RecipeCollection?
     public let onSelect: (Recipe) -> Void
     /// US-34 / AC-34.1 / AC-34.6 — long-press → state-aware Save/Unsave
     /// context menu wiring. See `FeedView.onSave`; this surface passes a
@@ -77,7 +79,8 @@ public struct SavedView: View {
                     viewModel: viewModel,
                     recipeForCollection: $recipeForCollection,
                     showingNewCollection: $showingNewCollection,
-                    renamingCollection: $renamingCollection
+                    renamingCollection: $renamingCollection,
+                    pendingCollectionDelete: $pendingCollectionDelete
                 )
             )
             .task {
@@ -152,9 +155,7 @@ public struct SavedView: View {
             onSelect: { viewModel.selectCollection($0.id) },
             onNew: { showingNewCollection = true },
             onRename: { renamingCollection = $0 },
-            onDelete: { collection in
-                Task { await viewModel.deleteCollection(id: collection.id) }
-            }
+            onDelete: { pendingCollectionDelete = $0 }
         )
     }
 
