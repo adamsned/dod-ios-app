@@ -63,6 +63,11 @@ extension SettingsViewModel {
         (try? await cloudSyncDependency?.cookLogs()) ?? []
     }
 
+    /// Category names behind "Your Cooking Wrapped".
+    public func profileRecipeCategories(ids: [Int]) async -> [Int: String] {
+        await cloudSyncDependency?.recipeCategories(ids: ids) ?? [:]
+    }
+
     /// In-place edit of a journal entry from that sheet (note / rating / photo).
     /// DUT-694 (PR-D) — returns whether the write succeeded (was `try?`, which
     /// swallowed the failure) so the journal view can surface it. An unwired

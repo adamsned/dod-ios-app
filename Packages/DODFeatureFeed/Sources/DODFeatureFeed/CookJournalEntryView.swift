@@ -368,7 +368,10 @@ extension CookJournalEntryView {
         )
         let content = CookWinCardContent(entry: live)
         guard let data = CookWinCardRenderer.pngData(content: content, photo: displayImage) else { return }
-        let drafted = await momentCaptioner?(MomentCaptionRequest(entry: live, imageData: pendingImageData))
+        // A photo saved earlier reaches the caption too, not only one picked just now.
+        let savedID = photoCleared ? nil : entry.photoLocalID
+        let imageData = pendingImageData ?? savedID.flatMap { CookPhotoStore().data(forID: $0) }
+        let drafted = await momentCaptioner?(MomentCaptionRequest(entry: live, imageData: imageData))
         shareItem = CookWinShareItem(
             pngData: data,
             caption: Self.shareCaption(drafted: drafted, entry: live, fallback: content.shareCaption)

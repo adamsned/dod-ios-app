@@ -5,6 +5,17 @@ import XCTest
 
 final class PantryMatcherTests: XCTestCase {
 
+    func testMentionsWholeWordsAndPlurals() {
+        XCTAssertFalse(PantryMatcher.mentions("2 cups boiling water", "oil"))
+        XCTAssertFalse(PantryMatcher.mentions("1 sleeve graham crackers", "ham"))
+        XCTAssertTrue(PantryMatcher.mentions("2 tbsp olive oil, divided", "oil"))
+        XCTAssertTrue(PantryMatcher.mentions("3 large eggs", "egg"))
+        XCTAssertTrue(PantryMatcher.mentions("1 egg", "eggs"))
+        XCTAssertTrue(PantryMatcher.mentions("4 potatoes", "potato"))
+        XCTAssertTrue(PantryMatcher.mentions("1 pint berries", "berry"))
+        XCTAssertTrue(PantryMatcher.mentions("1 cup brown sugar", "brown sugar"))
+    }
+
     func testNormalizeDedupesAndLowercases() {
         let input = ["  Apple  ", "banana", "APPLE", "cherry", "banana"]
         let result = PantryMatcher.normalize(input)

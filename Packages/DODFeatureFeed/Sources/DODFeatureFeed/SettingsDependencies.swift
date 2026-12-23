@@ -64,6 +64,8 @@ public protocol SettingsDependencies: Sendable {
     /// All logged cooks (newest first), for the Cook Rank + Total Cooks +
     /// Weekly Streak stats and the "View Cooking Journal" sheet.
     func cookLogs() async throws -> [CookLogEntry]
+    /// DUT-3213 — category name by recipe id, from recipes already cached on this device.
+    func recipeCategories(ids: [Int]) async -> [Int: String]
     /// Number of saved recipes.
     func savedRecipeCount() async throws -> Int
     /// Number of recipes this device has submitted a star rating for.
@@ -97,6 +99,7 @@ extension SettingsDependencies {
     public func currentCloudSyncStatus() -> CloudKitSyncStatus { .off }
 
     public func cookLogs() async throws -> [CookLogEntry] { [] }
+    public func recipeCategories(ids: [Int]) async -> [Int: String] { [:] }
     public func savedRecipeCount() async throws -> Int { 0 }
     public func userRatingCount() async throws -> Int { 0 }
     public func shoppingListItemCount() async throws -> Int { 0 }
