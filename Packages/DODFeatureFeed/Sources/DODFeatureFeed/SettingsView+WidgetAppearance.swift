@@ -9,7 +9,7 @@ import SwiftUI
 /// When on, the widgets adopt the true-OLED Seasoned Cast Iron background instead
 /// of the Cocoa/Flour surface (see `WidgetAppearanceBridge` + the widget-side
 /// `.dodWidgetSeasonedCastIron()`). Applies to all users and stays in the public
-/// release (unlike the Dev Debug section).
+/// release.
 extension SettingsView {
 
     /// `@AppStorage` key (standard defaults) for the "Applies to Widgets" toggle.

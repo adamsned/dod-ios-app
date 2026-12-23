@@ -27,7 +27,7 @@ struct SendFeedbackRow: View {
 // follow). Behavior is unchanged — this is a mechanical move.
 extension SettingsView {
 
-    /// The "About Dutch Oven Daddy" section, the (dev-only) Dev Debug section,
+    /// The "About Dutch Oven Daddy" section
     /// and the version footer, in top-to-bottom order.
     @ViewBuilder
     var aboutAndVersionSections: some View {
@@ -60,8 +60,6 @@ extension SettingsView {
         }
         .listRowBackground(DODColor.surfaceElevated)
 
-        devDebugSection  // ⚠️ DEV DEBUG — strip before public release
-
         Section {
             EmptyView()
         } footer: {
@@ -70,7 +68,6 @@ extension SettingsView {
                 .foregroundStyle(DODColor.labelSecondary)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .accessibilityIdentifier("settings-version-footer")
-                .devDebugFooterUnlock(unlocked: $devDebugUnlocked, forceShowOwnerUI: $devForceShowOwnerUI)
         }
         .listRowBackground(DODColor.surfaceElevated)
     }
