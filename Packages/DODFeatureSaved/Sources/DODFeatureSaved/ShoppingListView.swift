@@ -83,13 +83,13 @@ public struct ShoppingListView: View {
             .toolbar { shareToolbar }
             .toolbar { addToolbar }
             .toolbar { clearToolbar }
+            .shoppingClearChecked(viewModel, animation: reduceMotion ? nil : .default)  // DUT-3194
             .sheet(isPresented: $isPickingRecipes) {
                 ShoppingListBuilderSheet(recipes: recipes) { selected in
                     build(from: selected)
                 }
             }
-            // v2 on-device AI — substitution sheet (in `+SubstitutionSheet.swift`
-            // to keep this body's type-check + file length in check).
+            // v2 on-device AI — substitution sheet (`+SubstitutionSheet.swift`, keeps this body small).
             .shoppingSubstitutionSheet(isPresented: substitutionSheetBinding, viewModel: viewModel)
             // DUT-488 — confirm before wiping a persisted list. Destructive
             // role tints the button red; the list clears + persists empty on
