@@ -307,6 +307,24 @@ public final class ShoppingListViewModel {
         persist()
     }
 
+    /// `true` when at least one still-visible row is checked (DUT-3194). Drives
+    /// whether the "Clear Checked" toolbar item is shown.
+    public var hasCheckedItems: Bool {
+        visibleItems.contains { checkedIDs.contains($0.id) }
+    }
+
+    /// Remove every checked row (DUT-3194), keeping the unchecked rows in their
+    /// original order. Empties `checkedIDs`, rebuilds the visible rows and
+    /// persists. A no-op when nothing is checked.
+    public func clearChecked() {
+        guard !checkedIDs.isEmpty else { return }
+        let doomed = checkedIDs
+        items.removeAll { doomed.contains($0.id) }
+        checkedIDs.removeAll()
+        rebuildVisibleItems()
+        persist()
+    }
+
     /// Append more recipes' ingredients to the list in place (DUT-487 / T-906).
     /// Explodes + classifies each recipe's ingredients into per-recipe rows and
     /// appends them, keeping every existing row.
