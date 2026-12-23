@@ -72,14 +72,18 @@ public struct ProfileStatsHooks {
     public let viewCookingJournal: (@MainActor () -> Void)?
     /// DUT-177 — the cook log behind "Your Cooking Wrapped". Nil hides the row.
     public let loadCookLog: (@MainActor () async -> [CookLogEntry])?
+    /// DUT-3213 — recipe id to category name for those recipes, for Wrapped's "Top Category".
+    public let loadCategories: @MainActor ([Int]) async -> [Int: String]
 
     public init(
         load: @escaping @MainActor () async -> ProfileStats,
         viewCookingJournal: (@MainActor () -> Void)? = nil,
-        loadCookLog: (@MainActor () async -> [CookLogEntry])? = nil
+        loadCookLog: (@MainActor () async -> [CookLogEntry])? = nil,
+        loadCategories: @escaping @MainActor ([Int]) async -> [Int: String] = { _ in [:] }
     ) {
         self.load = load
         self.viewCookingJournal = viewCookingJournal
         self.loadCookLog = loadCookLog
+        self.loadCategories = loadCategories
     }
 }

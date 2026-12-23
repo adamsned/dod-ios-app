@@ -29,7 +29,7 @@ extension ProfileEditView {
                     journalLink
                 }
                 if let loadCookLog = statsHooks?.loadCookLog {
-                    CookingWrappedLink(loadCookLog: loadCookLog)
+                    CookingWrappedLink(loadCookLog: loadCookLog, loadCategories: statsHooks?.loadCategories)
                 }
             } header: {
                 Text("Cooking Journal")

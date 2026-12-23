@@ -67,7 +67,15 @@ extension ShoppingListViewModel {
 extension ShoppingListViewModel {
     /// DUT-3155 — a typed line, saved through the store (same dedup as Siri's) then re-read.
     func addItem(text: String) {
-        guard let store, store.addItem(text: text, recipeTitle: "My Items") else { return }
+        guard let store else { return }
+        let added = store.addItem(text: text, recipeTitle: "My Items")
         reloadFromStore()
+        guard !added else { return }
+        // DUT-3211 — typing a line that was checked off means it is needed again.
+        let typed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        for item in items
+        where item.recipeTitle == "My Items" && item.ingredientText == typed && checkedIDs.contains(item.id) {
+            toggleChecked(item)
+        }
     }
 }

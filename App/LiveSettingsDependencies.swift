@@ -33,6 +33,7 @@ struct LiveSettingsDependencies: SettingsDependencies {
     let flagWrite: FlagWrite
     let statusProvider: StatusProvider
     let cookLogsLoad: CookLogsLoad
+    let categoriesLoad: @Sendable ([Int]) async -> [Int: String]
     let savedCountLoad: CountLoad
     let ratingCountLoad: CountLoad
     // DUT-160 — Shopping List item count for the Privacy Dashboard's On Device
@@ -46,6 +47,7 @@ struct LiveSettingsDependencies: SettingsDependencies {
         flagWrite: @escaping FlagWrite,
         statusProvider: @escaping StatusProvider = { .off },
         cookLogsLoad: @escaping CookLogsLoad = { [] },
+        categoriesLoad: @escaping @Sendable ([Int]) async -> [Int: String] = { _ in [:] },
         savedCountLoad: @escaping CountLoad = { 0 },
         ratingCountLoad: @escaping CountLoad = { 0 },
         shoppingCountLoad: @escaping CountLoad = { 0 },
@@ -56,12 +58,24 @@ struct LiveSettingsDependencies: SettingsDependencies {
         self.flagWrite = flagWrite
         self.statusProvider = statusProvider
         self.cookLogsLoad = cookLogsLoad
+        self.categoriesLoad = categoriesLoad
         self.savedCountLoad = savedCountLoad
         self.ratingCountLoad = ratingCountLoad
         self.shoppingCountLoad = shoppingCountLoad
         self.cookLogWrite = cookLogWrite
         self.cookLogDelete = cookLogDelete
         self.exportLoad = exportLoad
+    }
+
+    /// DUT-3213 — each cooked recipe's first category, from the recipes cached on this device.
+    static func categories(in store: RecipeStore) -> @Sendable ([Int]) async -> [Int: String] {
+        { ids in
+            var names: [Int: String] = [:]
+            for id in Set(ids) {
+                names[id] = (try? await store.recipeWithoutTouching(id: id))?.recipeCategory.first
+            }
+            return names
+        }
     }
 
     func setCloudSyncOptIn(_ enabled: Bool) async {
@@ -79,6 +93,7 @@ struct LiveSettingsDependencies: SettingsDependencies {
     // MARK: - Profile stats (DUT-417)
 
     func cookLogs() async throws -> [CookLogEntry] { try await cookLogsLoad() }
+    func recipeCategories(ids: [Int]) async -> [Int: String] { await categoriesLoad(ids) }
     func savedRecipeCount() async throws -> Int { try await savedCountLoad() }
     func userRatingCount() async throws -> Int { try await ratingCountLoad() }
     func shoppingListItemCount() async throws -> Int { try await shoppingCountLoad() }

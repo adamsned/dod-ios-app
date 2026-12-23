@@ -24,6 +24,19 @@ public enum PantryMatcher {
             .filter { !$0.isEmpty && seen.insert($0).inserted }
     }
 
+    /// True when `line` names `item` as whole words, singular or plural: "egg" finds "eggs", "oil" not "boiling".
+    static func mentions(_ line: String, _ item: String) -> Bool {
+        var forms: Set<String> = [item, item + "s", item + "es"]
+        if item.hasSuffix("s") { forms.insert(String(item.dropLast())) }
+        if item.hasSuffix("es") { forms.insert(String(item.dropLast(2))) }
+        if item.hasSuffix("ies") { forms.insert(String(item.dropLast(3)) + "y") }
+        if item.hasSuffix("y") { forms.insert(String(item.dropLast()) + "ies") }
+        let alternatives = forms.filter { $0.count > 1 || $0 == item }
+            .map { NSRegularExpression.escapedPattern(for: $0) }
+            .joined(separator: "|")
+        return line.range(of: "(?<!\\p{L})(?:\(alternatives))(?!\\p{L})", options: .regularExpression) != nil
+    }
+
     /// Rank recipes (kind == .recipe, at least one ingredient) by coverage,
     /// then fewest missing lines, then title. Drops recipes with zero matches.
     public static func rank(recipes: [Recipe], pantry: [String], limit: Int = 10) -> [PantryMatch] {
@@ -35,7 +48,7 @@ public enum PantryMatcher {
             var missing: [String] = []
             for line in recipe.ingredients.map(\.text) {
                 let lower = line.lowercased()
-                if items.contains(where: { lower.contains($0) }) { matched.append(line) } else { missing.append(line) }
+                if items.contains(where: { mentions(lower, $0) }) { matched.append(line) } else { missing.append(line) }
             }
             guard !matched.isEmpty else { return nil }
             let total = matched.count + missing.count

@@ -6,15 +6,17 @@ import SwiftUI
 /// Owns its sheet state so `ProfileEditView` stays under the file-length cap.
 struct CookingWrappedLink: View {
     let loadCookLog: @MainActor () async -> [CookLogEntry]
+    var loadCategories: (@MainActor ([Int]) async -> [Int: String])?
     @State private var cards: [CookingWrappedCard]?
 
     var body: some View {
         Button {
             Task {
+                let entries = await loadCookLog()
                 let wrapped = CookingWrapped.make(
-                    entries: await loadCookLog(),
+                    entries: entries,
                     period: .yearSoFar(asOf: Date()),
-                    categoryByRecipeID: [:]
+                    categoryByRecipeID: await loadCategories?(entries.map(\.recipeID)) ?? [:]
                 )
                 cards = CookingWrappedCards.cards(for: wrapped)
             }

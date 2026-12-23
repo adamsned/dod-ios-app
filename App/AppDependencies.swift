@@ -376,8 +376,8 @@ final class AppDependencies {
                 // coarse status (read on the main actor; Settings calls on appear).
                 MainActor.assumeIsolated { diagnostics.latestStatus }
             },
-            // DUT-417 — profile-stats data, read from the on-device store.
             cookLogsLoad: { [store] in try await store.allCookLogs() },
+            categoriesLoad: LiveSettingsDependencies.categories(in: store),
             savedCountLoad: { [store] in try await store.savedRecipes().count },
             ratingCountLoad: { [store] in try await store.userRatingCount() },
             // DUT-160 — Privacy Dashboard: read the App-Group Shopping List count.
