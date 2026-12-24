@@ -18,6 +18,7 @@ import Testing
             DODColor.labelSecondary,
             DODColor.labelOnAccent,
             DODColor.accent,
+            DODColor.accentText,
         ]
         for color in semantic {
             #expect(!color.description.contains("placeholder"))
@@ -36,6 +37,41 @@ import Testing
         for color in brand {
             #expect(!color.description.contains("placeholder"))
         }
+    }
+}
+
+private struct Colorset: Decodable {
+    let colors: [ColorsetEntry]
+}
+private struct ColorsetEntry: Decodable {
+    let color: ColorsetValue
+}
+private struct ColorsetValue: Decodable {
+    let components: [String: String]
+}
+
+/// DUT-3265: caption text in `accentText` must pass WCAG AA on the light surface. Reads the
+/// catalog JSON, so it also runs under `swift test` on macOS.
+@Suite("accentText contrast") struct AccentTextContrastTests {
+
+    /// WCAG relative luminance of a colorset's light (first) value.
+    private func luminance(_ name: String) throws -> Double {
+        var url = URL(fileURLWithPath: #filePath)
+        for _ in 0..<3 { url.deleteLastPathComponent() }
+        url.appendPathComponent("Sources/DODDesignSystem/Resources/Colors.xcassets/\(name).colorset/Contents.json")
+        let catalog = try JSONDecoder().decode(Colorset.self, from: Data(contentsOf: url))
+        let components = catalog.colors[0].color.components
+        let linear = try ["red", "green", "blue"].map { key in
+            let hex = try #require(components[key]).dropFirst(2)
+            let value = Double(try #require(Int(hex, radix: 16))) / 255
+            return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    }
+
+    @Test func meetsAAOnLightSurface() throws {
+        let ratio = (try luminance("Surface") + 0.05) / (try luminance("AccentText") + 0.05)
+        #expect(ratio >= 4.5)
     }
 }
 

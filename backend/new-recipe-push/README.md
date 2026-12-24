@@ -4,11 +4,11 @@ A Cloudflare Worker that sends an APNs alert push to every registered device
 within about 2 minutes of a new recipe or article appearing on dutchovendaddy.com.
 
 - **Cron (every 2 minutes):** fetches the 10 newest posts from the public WordPress API
-  (`/wp-json/wp/v2/posts`), compares with the last-seen post id in KV, and pushes each
-  new post (oldest first, at most 3 per run) to devices whose matching flag is on.
+  (`/wp-json/wp/v2/posts`), compares with the last-seen post in KV, and pushes each
+  post published after it (oldest first, at most 3 per run) to devices whose matching flag is on.
 - **First run** only records a baseline and sends nothing.
 - **Duplicates:** a `sent:<postId>` marker is written after the sends for a post were
-  attempted, then the last-seen id advances. A crash mid-run re-processes at most that post.
+  attempted, then the last-seen post advances. A crash mid-run re-processes at most that post.
 - **Dead tokens** (APNs 410, `BadDeviceToken`, `Unregistered`) are removed automatically.
   429/5xx are retried once; if still failing, that device misses that post.
 
@@ -66,8 +66,8 @@ npx wrangler tail    # watch cron runs and per-failure status/reason (tokens are
 
 - Free Workers plan allows 50 subrequests per invocation (each APNs send and KV call counts), so
   roughly 40 devices per post. Use Workers Paid (1000) for a real audience.
-- Posts are detected by id greater than the last-seen id, so a very old draft published late (lower
-  id) is not announced.
+- "New" means above the last-seen post in publish-date order, not a higher id. Ids are only compared
+  when that post has left the page (unpublished, or more than 10 new posts).
 - The JWT is cached 50 minutes per isolate; a 403 from APNs drops the cache.
 
 ## Tests

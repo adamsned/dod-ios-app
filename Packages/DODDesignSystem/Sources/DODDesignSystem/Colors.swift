@@ -103,6 +103,8 @@ public enum DODColor {
     public static let labelOnAccent = bundleColor("LabelOnAccent")
     /// Brand accent (save bookmark, primary buttons).
     public static let accent = bundleColor("Accent")
+    /// ``accent`` darkened in light mode for caption-size text and fills behind white text (DUT-3265, 4.5:1).
+    public static let accentText = bundleColor("AccentText")
 
     /// Safety / alert color for high-stakes cautions — the allergy warning on an
     /// AI ingredient substitution (US-54 follow-up). A brand-warm alert red,
