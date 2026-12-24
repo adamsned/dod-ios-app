@@ -1,5 +1,9 @@
 import Foundation
 
+#if canImport(WidgetKit)
+import WidgetKit
+#endif
+
 public enum CookLogConfig {
     public static let userDefaultsKey = "dod.widget.cookLog.v1"
     /// Keep ~1 year of events so the file stays tiny.
@@ -20,6 +24,16 @@ extension WidgetSnapshotStore {
             dates = dates.filter { $0 >= cutoff }
         }
         defaults.set(dates.map { $0.timeIntervalSince1970 }, forKey: CookLogConfig.userDefaultsKey)
+    }
+
+    /// Records a finished cook and redraws the Cook Streak widget. Cook Mode and the Cooking Journal can both
+    /// report the same cook, so a second report within 10 minutes is ignored.
+    public func recordFinishedCook(at date: Date = Date()) {
+        guard !readCookDates().contains(where: { abs(date.timeIntervalSince($0)) < 600 }) else { return }
+        recordCook(at: date)
+        #if canImport(WidgetKit)
+        WidgetCenter.shared.reloadTimelines(ofKind: "CookStreakWidget")
+        #endif
     }
 
     public func readCookStreakStats(now: Date = Date(), calendar: Calendar = .current) -> CookStreakStats {
