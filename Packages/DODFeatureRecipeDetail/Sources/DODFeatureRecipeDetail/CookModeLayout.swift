@@ -17,4 +17,10 @@ enum CookModeLayout: Equatable {
     static func pinnedPaneWidth(containerWidth: CGFloat) -> CGFloat {
         (containerWidth * pinnedPaneFraction).rounded()
     }
+
+    /// DUT-3375 — the Done card wraps in a ScrollView only at accessibility
+    /// text sizes; default sizes keep the fixed, centered layout.
+    static func doneCardScrolls(isAccessibilitySize: Bool) -> Bool {
+        isAccessibilitySize
+    }
 }
