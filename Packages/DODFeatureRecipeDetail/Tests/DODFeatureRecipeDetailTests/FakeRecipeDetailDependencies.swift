@@ -1,8 +1,8 @@
 import DODAnalytics
 import DODDomain
-import DODPersistence
 import DODFeatureProfile
 import DODNetworking
+import DODPersistence
 import Foundation
 
 @testable import DODFeatureRecipeDetail
