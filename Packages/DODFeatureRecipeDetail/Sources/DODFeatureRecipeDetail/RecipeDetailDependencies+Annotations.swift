@@ -17,8 +17,11 @@ extension RecipeDetailDependencies {
         nil
     }
 
-    /// Default no-op — a fake that doesn't model annotations drops the write.
-    public func saveRecipeAnnotation(_ record: RecipeAnnotationRecord, recipeID: Int) async {}
+    /// Default no-op — a fake that doesn't model annotations drops the write
+    /// and reports success, so existing fakes never trigger the failure warning.
+    public func saveRecipeAnnotation(_ record: RecipeAnnotationRecord, recipeID: Int) async -> Bool {
+        true
+    }
 }
 
 extension LiveRecipeDetailDependencies {
@@ -35,7 +38,13 @@ extension LiveRecipeDetailDependencies {
         annotationStore.annotation(forRecipeID: recipeID)
     }
 
-    public func saveRecipeAnnotation(_ record: RecipeAnnotationRecord, recipeID: Int) async {
-        try? annotationStore.save(record, forRecipeID: recipeID)
+    /// Returns `false` when the file store throws (for example storage is full).
+    public func saveRecipeAnnotation(_ record: RecipeAnnotationRecord, recipeID: Int) async -> Bool {
+        do {
+            try annotationStore.save(record, forRecipeID: recipeID)
+            return true
+        } catch {
+            return false
+        }
     }
 }
