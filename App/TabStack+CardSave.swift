@@ -3,6 +3,7 @@ import DODDomain
 import DODFeatureRecipeDetail
 import DODPersistence
 import DODSupport
+import SwiftUI
 
 // The shared card long-press save path + the Recipe → RecipeListItem projection,
 // extracted from `TabStack.swift` so that file stays under the SwiftLint
@@ -90,6 +91,27 @@ extension TabStack {
             return .recipe(item: item, autoStartCookMode: cookModeArmed)
         }
         return .recipeSeries(items: items, startID: item.id, autoStartCookMode: cookModeArmed)
+    }
+
+    /// iPad (regular width) shows the Search sheet as a small centered card, so a
+    /// recipe picked there (a result, Surprise Me, or a recipe inside a browsed
+    /// category) must leave the sheet and open full page in the tab's own stack.
+    /// Categories stay in the sheet; compact width (iPhone, narrow iPad
+    /// multitasking) keeps everything in the sheet, which is full screen there.
+    static func searchRouteOpensFullPage(_ route: RecipeRoute, isRegularWidth: Bool) -> Bool {
+        guard isRegularWidth else { return false }
+        if case .category = route { return false }
+        return true
+    }
+
+    /// Every push made from inside the Search sheet goes through here.
+    func pushFromSearch(_ route: RecipeRoute) {
+        if Self.searchRouteOpensFullPage(route, isRegularWidth: horizontalSizeClass == .regular) {
+            showSearch = false
+            path.append(route)
+        } else {
+            searchPath.append(route)
+        }
     }
 
     static func listItem(from recipe: Recipe) -> RecipeListItem {
