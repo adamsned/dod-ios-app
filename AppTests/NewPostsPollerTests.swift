@@ -74,9 +74,9 @@ struct NewPostsPollerTests {
         await fake.stub(
             urlContaining: "posts",
             json: postsPage([
-                postJSON(id: 10, title: "Post 10"),
-                postJSON(id: 20, title: "Post 20"),
                 postJSON(id: 30, title: "Post 30"),
+                postJSON(id: 20, title: "Post 20"),
+                postJSON(id: 10, title: "Post 10"),
             ])
         )
         let poller = NewPostsPoller(
@@ -87,7 +87,7 @@ struct NewPostsPollerTests {
 
         await poller.poll()
 
-        // First-run rule (`NewPostsDiff`): the baseline is the MAX fetched id,
+        // First-run rule (`NewPostsDiff`): the baseline is the newest fetched post,
         // recorded with nothing to notify — a fresh install never gets a
         // backlog of notifications for posts published before it existed.
         let lastSeen = defaults.object(forKey: NewPostsPoller.lastSeenPostIDKey) as? Int
@@ -105,8 +105,8 @@ struct NewPostsPollerTests {
         await fake.stub(
             urlContaining: "posts",
             json: postsPage([
-                postJSON(id: 100, title: "Already Seen"),
                 postJSON(id: 105, title: "Brand New"),
+                postJSON(id: 100, title: "Already Seen"),
             ])
         )
         let poller = NewPostsPoller(
@@ -126,7 +126,7 @@ struct NewPostsPollerTests {
     }
 
     @MainActor
-    @Test("more than maxNotificationsPerPoll new posts still advances the watermark to the true max")
+    @Test("more than maxNotificationsPerPoll new posts still advances the watermark to the newest post")
     func moreThanMaxNotificationsCapDoesNotAffectWatermark() async {
         let (defaults, suiteName) = isolatedDefaults()
         defer { defaults.removePersistentDomain(forName: suiteName) }
@@ -137,11 +137,11 @@ struct NewPostsPollerTests {
         await fake.stub(
             urlContaining: "posts",
             json: postsPage([
-                postJSON(id: 20, title: "Post 20"),
-                postJSON(id: 21, title: "Post 21"),
-                postJSON(id: 22, title: "Post 22"),
-                postJSON(id: 23, title: "Post 23"),
                 postJSON(id: 24, title: "Post 24"),
+                postJSON(id: 23, title: "Post 23"),
+                postJSON(id: 22, title: "Post 22"),
+                postJSON(id: 21, title: "Post 21"),
+                postJSON(id: 20, title: "Post 20"),
             ])
         )
         let poller = NewPostsPoller(

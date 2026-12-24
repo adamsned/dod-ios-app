@@ -14,44 +14,37 @@ public enum NewPostsDiff {
     /// Decides which post ids are new since the last poll, and the
     /// watermark to persist for the next one.
     ///
+    /// Ids do not say which post is newer: WordPress assigns them when the
+    /// draft is created (DUT-3312). The page's publish-date order does.
+    ///
     /// - Parameters:
-    ///   - latestPostIDs: WP post ids from the just-fetched page, newest or
-    ///     oldest first — order doesn't matter, every id is considered.
-    ///   - lastSeen: the highest post id this install has previously
-    ///     recorded, or `nil` if it has never polled before.
-    /// - Returns: `toNotify` — ids to schedule a notification for, sorted
-    ///   DESCENDING (newest first) so a capped caller notifies the newest
-    ///   posts first; `newLastSeen` — the watermark to persist next.
+    ///   - latestPostIDs: WP post ids from the just-fetched page, newest
+    ///     published first.
+    ///   - lastSeen: the newest post recorded by the previous poll, or `nil`
+    ///     if this install has never polled.
+    /// - Returns: `toNotify`, the distinct ids published after `lastSeen`,
+    ///   newest first (empty on the first poll); `newLastSeen`, the newest
+    ///   post now (unchanged for an empty page).
     ///
-    /// Rules:
-    /// 1. `latestPostIDs` empty → `([], lastSeen)`, unchanged.
-    /// 2. `lastSeen == nil` (first poll ever) → `toNotify` is EMPTY (an
-    ///    install must never be greeted with a backlog of notifications for
-    ///    posts published before it existed) and `newLastSeen` becomes the
-    ///    maximum of `latestPostIDs` — just a baseline.
-    /// 3. Otherwise → `toNotify` is every DISTINCT id strictly greater than
-    ///    `lastSeen`, sorted descending; `newLastSeen` is
-    ///    `max(lastSeen, max(latestPostIDs))` (never regresses the
-    ///    watermark even if a page returns only older ids).
-    ///
-    /// `latestPostIDs` is untrusted (a raw WP API response) and can repeat an
-    /// id (the dup-id class this codebase has hit before, cf. `RecipeStore`
-    /// #605 / `NewPostsPoller`'s `titlesByID` dictionary) — deduping before
-    /// filtering keeps a repeated id from appearing twice in `toNotify`,
-    /// which would otherwise make the caller schedule two separate local
-    /// notifications for the same post.
+    /// When `lastSeen` is no longer on the page (unpublished, or more than a
+    /// page of new posts) only ids above it count as new.
     public static func resolve(
         latestPostIDs: [Int],
         lastSeen: Int?
     ) -> (toNotify: [Int], newLastSeen: Int?) {
-        guard let highestFetched = latestPostIDs.max() else {
+        guard let newest = latestPostIDs.first else {
             return ([], lastSeen)
         }
         guard let lastSeen else {
-            return ([], highestFetched)
+            return ([], newest)
         }
-        let distinctDescending = Set(latestPostIDs).sorted(by: >)
-        let toNotify = distinctDescending.filter { $0 > lastSeen }
-        return (toNotify, max(lastSeen, highestFetched))
+        let after: [Int]
+        if let index = latestPostIDs.firstIndex(of: lastSeen) {
+            after = Array(latestPostIDs[..<index])
+        } else {
+            after = latestPostIDs.filter { $0 > lastSeen }
+        }
+        var seen = Set<Int>()
+        return (after.filter { seen.insert($0).inserted }, newest)
     }
 }
