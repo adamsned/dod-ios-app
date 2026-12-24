@@ -258,6 +258,22 @@ extension CookModeJournalLogSheet {
         }
     }
 
+    /// DUT-3321 — writes the picked photo through `write`. No photo is a
+    /// success with a nil id; a thrown write error is a failure so the caller
+    /// can keep the sheet open instead of silently dropping the photo.
+    nonisolated static func persistPhoto(
+        _ data: Data?,
+        using write: (Data) throws -> String
+    ) -> Result<String?, Error> {
+        guard let data else { return .success(nil) }
+        do {
+            return .success(try write(data))
+        } catch {
+            DODLog.persistence.error("cook journal photo save failed: \(String(describing: error))")
+            return .failure(error)
+        }
+    }
+
     private func clearPhoto() {
         displayImage = nil
         pendingImageData = nil
