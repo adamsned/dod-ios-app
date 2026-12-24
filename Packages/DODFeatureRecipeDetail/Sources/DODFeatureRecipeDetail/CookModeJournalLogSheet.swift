@@ -47,6 +47,9 @@ struct CookModeJournalLogSheet: View {
     @State var showingCamera = false
     @State var showingPhotoOptions = false
     @State var isSaving = false
+    /// DUT-3321 — set when the picked photo could not be written, so Save keeps
+    /// the sheet open and the user can retry or remove the photo.
+    @State var photoSaveFailed = false
 
     init(recipe: Recipe, onSave: @escaping (CookLogEntry) -> Void) {
         self.recipe = recipe
@@ -144,6 +147,12 @@ extension CookModeJournalLogSheet {
             .buttonStyle(.plain)
             .accessibilityLabel(displayImage == nil ? "Add a photo" : "Change photo")
             .accessibilityIdentifier("cook-mode-journal-photo")
+            if photoSaveFailed {
+                Text("We couldn't save your photo. Tap Save again to retry, or remove the photo.")
+                    .dodFont(DODType.caption)
+                    .foregroundStyle(DODColor.accent)
+                    .accessibilityIdentifier("cook-mode-journal-photo-save-failed")
+            }
             if photoLoadFailed {
                 Text("Couldn't load that photo. Try again.")
                     .dodFont(DODType.caption)
@@ -278,16 +287,20 @@ extension CookModeJournalLogSheet {
         displayImage = nil
         pendingImageData = nil
         photoItem = nil
+        photoSaveFailed = false
     }
 
     private func save() {
         isSaving = true
+        photoSaveFailed = false
         // Persist the photo bytes; the entry keeps only the lightweight id.
-        // A disk-write failure must not lose the "I made this" moment — log
-        // the cook photo-less rather than blocking Save (mirrors FirstCookoutView).
-        var photoID: String?
-        if let data = pendingImageData {
-            photoID = try? photoStore.save(data)
+        // A failed write keeps the sheet open (photo retained) so it is never
+        // dropped silently; removing the photo lets the cook still be logged.
+        let result = Self.persistPhoto(pendingImageData) { try photoStore.save($0) }
+        guard case .success(let photoID) = result else {
+            photoSaveFailed = true
+            isSaving = false
+            return
         }
         let trimmed = caption.trimmingCharacters(in: .whitespacesAndNewlines)
         let entry = CookLogEntry(
