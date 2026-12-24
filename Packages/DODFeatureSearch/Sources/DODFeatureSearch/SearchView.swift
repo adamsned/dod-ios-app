@@ -240,7 +240,7 @@ public struct SearchView: View {
                 .foregroundStyle(DODColor.labelSecondary)
             Text(suggestion)
                 .dodFont(DODType.caption)
-                .foregroundStyle(DODColor.accent)
+                .foregroundStyle(DODColor.accentText)
                 .underline()
             Spacer()
         }

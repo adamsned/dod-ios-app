@@ -107,6 +107,21 @@ struct RecipeDetailCollectionsTests {
         #expect(viewModel.pickerInitialSelection == [collection.id])
     }
 
+    @Test func failedWritesAreReported() async {
+        let dependencies = FakeRecipeDetailDependencies()
+        dependencies.savedIDs.insert(1345)
+        dependencies.cachedRecipes[1345] = RecipeDetailTestFixtures.makeRecipe(id: 1345, withDetail: true)
+        dependencies.failsCollectionWrites = true
+        let viewModel = makeViewModel(dependencies: dependencies, listItemID: 1345)
+        await viewModel.onAppear()
+
+        #expect(await viewModel.createCollectionFromPicker(name: "Camping") == nil)
+        await viewModel.commitCollections([UUID()])
+
+        #expect(viewModel.snackbarMessage == "Couldn't update your collections. Try again.")
+        #expect(RecipeCollectionPickerSheet.nameAfterCreate(current: "Camping", created: nil) == "Camping")
+    }
+
     private func makeViewModel(
         dependencies: RecipeDetailDependencies,
         listItemID: Int

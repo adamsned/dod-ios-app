@@ -42,8 +42,8 @@ extension ProfileEditView {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text(
-                    "This clears your saved name and email on this device. "
-                        + "Future comments will be attributed to a guest."
+                    "This clears your saved name and email on this device and deletes your "
+                        + "Cooking Journal and its photos. Future comments will be attributed to a guest."
                 )
             }
 

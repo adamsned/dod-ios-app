@@ -50,6 +50,8 @@ public struct CookJournalView: View {
     /// computed `View` property, so the old inline computation re-ran `totalCooks`
     /// + `currentWeeklyStreak` + `mostCooked` over the whole history every render.
     @State private var stats = JournalStats()
+    /// DUT-3198 — the journal search query (title or note).
+    @State var searchText = ""
     @Environment(\.dismiss) private var dismiss
 
     /// DUT-694 (PR-D) — a titled failure message for the delete/edit error alert.
@@ -115,6 +117,7 @@ public struct CookJournalView: View {
                 }
             }
             .background(DODColor.surface)
+            .searchable(text: $searchText, prompt: "Search Journal")
             .navigationTitle("Cooking Journal")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -242,6 +245,16 @@ extension CookJournalView {
         }
     }
 
+    /// DUT-3198 — true when the query has any non-whitespace character.
+    nonisolated static func isSearching(query: String) -> Bool {
+        !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// DUT-3198 — the cooks shown as rows; stats still derive from all `cooks`.
+    private var visibleCooks: [CookLogEntry] {
+        Self.matching(cooks, query: searchText)
+    }
+
     private var journalList: some View {
         ScrollView {
             // DUT-588 — LazyVStack so off-screen rows aren't built (and their
@@ -257,7 +270,7 @@ extension CookJournalView {
                 statsSummaryCard(stats: stats)
                 confidenceTrajectoryCard(stats: stats)
                 cookoutRecapRows
-                ForEach(cooks) { cook in
+                ForEach(visibleCooks) { cook in
                     // CL-273 — tap an entry to open its personal page (write a
                     // reflection, add a photo). Reload after a save so the row
                     // reflects the new note / photo.

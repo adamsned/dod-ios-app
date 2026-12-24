@@ -48,6 +48,15 @@ extension SettingsView {
             }
             .accessibilityIdentifier("settings-link-about")
 
+            NavigationLink {
+                HelpView()
+            } label: {
+                Text("Help")
+                    .dodFont(DODType.body)
+                    .foregroundStyle(DODColor.label)
+            }
+            .accessibilityIdentifier("settings-link-help")
+
             // DUT-157 — manual, always-available path to the App Store review page.
             rateAppLink
 

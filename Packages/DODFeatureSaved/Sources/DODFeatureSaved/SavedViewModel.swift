@@ -45,6 +45,10 @@ public final class SavedViewModel {
     /// `internal(set)` for the same cross-file reason as ``collections``.
     public internal(set) var selectedCollectionID: UUID?
 
+    /// DUT-3257 — set when a collection create/rename/delete fails; the view
+    /// shows it in an alert and clears it on dismiss.
+    public var collectionErrorMessage: String?
+
     /// DUT-1339 — the live search query, filtered client-side over the loaded
     /// saved set by recipe title (case-insensitive substring). Bound to the
     /// header's ``DODSearchField``; ``displayedRecipes`` narrows on it. The

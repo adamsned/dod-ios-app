@@ -113,6 +113,23 @@ import Testing
         await viewModel.createCollection(name: "Old")
         let id = viewModel.collections[0].id
         await viewModel.renameCollection(id: id, name: "New")
+        await viewModel.setCollections(forRecipe: 1, to: [id])
+        #expect(viewModel.collectionErrorMessage == nil)
         #expect(viewModel.collections.first?.name == "New")
+    }
+
+    @Test func failedWritesSetAnErrorMessage() async {
+        let dependencies = FakeSavedDependencies()
+        dependencies.shouldFail = true
+        let viewModel = SavedViewModel(dependencies: dependencies)
+
+        _ = await viewModel.addCollection(name: "A")
+        #expect(viewModel.collectionErrorMessage == "Couldn't create the collection. Try again.")
+        await viewModel.renameCollection(id: UUID(), name: "B")
+        #expect(viewModel.collectionErrorMessage == "Couldn't rename the collection. Try again.")
+        await viewModel.deleteCollection(id: UUID())
+        #expect(viewModel.collectionErrorMessage == "Couldn't delete the collection. Try again.")
+        await viewModel.setCollections(forRecipe: 1, to: [])
+        #expect(viewModel.collectionErrorMessage == "Couldn't update your collections. Try again.")
     }
 }

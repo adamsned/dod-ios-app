@@ -21,6 +21,8 @@ struct RecipeCollectionPickerSheet: View {
     @State private var collections: [RecipeCollection]
     @State private var selection: Set<UUID>
     @State private var newName = ""
+    @State private var isCreating = false
+    @State private var createFailed = false
     @Environment(\.dismiss) private var dismiss
 
     init(
@@ -49,6 +51,12 @@ struct RecipeCollectionPickerSheet: View {
                 }
                 Section("New Collection") {
                     createRow
+                    if createFailed {
+                        // Inline: the view model's snackbar sits behind this sheet.
+                        Text("Couldn't create the collection. Try again.")
+                            .font(DODType.caption)
+                            .foregroundStyle(DODColor.label)
+                    }
                 }
             }
             .navigationTitle("Add to Collection")
@@ -83,12 +91,14 @@ struct RecipeCollectionPickerSheet: View {
                 if selection.contains(collection.id) {
                     Image(systemName: "checkmark")
                         .foregroundStyle(DODColor.accent)
+                        .accessibilityHidden(true)
                 }
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("dod.detail.addToCollection.membershipRow")
+        .accessibilityAddTraits(selection.contains(collection.id) ? .isSelected : [])
     }
 
     private var createRow: some View {
@@ -98,18 +108,28 @@ struct RecipeCollectionPickerSheet: View {
                 .accessibilityIdentifier("dod.detail.addToCollection.newName")
             Button("Create") {
                 let name = newName
-                newName = ""
+                isCreating = true
+                createFailed = false
                 Task {
-                    if let created = await onCreate(name) {
+                    let created = await onCreate(name)
+                    isCreating = false
+                    createFailed = created == nil
+                    newName = Self.nameAfterCreate(current: newName, created: created)
+                    if let created {
                         collections.append(created)
                         selection.insert(created.id)
                     }
                 }
             }
             .font(DODType.caption)
-            .disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .disabled(isCreating || newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             .accessibilityIdentifier("dod.detail.addToCollection.create")
         }
+    }
+
+    /// The typed name survives a failed create, so it can be tried again.
+    static func nameAfterCreate(current: String, created: RecipeCollection?) -> String {
+        created == nil ? current : ""
     }
 
     private func toggle(_ id: UUID) {

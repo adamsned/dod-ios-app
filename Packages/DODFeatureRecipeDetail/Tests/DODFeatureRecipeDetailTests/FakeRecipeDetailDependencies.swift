@@ -19,6 +19,7 @@ import Foundation
 /// require real locking — out of scope for this regression bundle.
 final class FakeRecipeDetailDependencies: RecipeDetailDependencies, @unchecked Sendable {
     var cachedRecipes: [Int: Recipe] = [:]
+    var failsCollectionWrites = false
     var parsedRecipe: Recipe?
     var related: [RecipeListItem] = []
     var fetchShouldFail = false
@@ -358,6 +359,7 @@ final class FakeRecipeDetailDependencies: RecipeDetailDependencies, @unchecked S
     func collections() async throws -> [RecipeCollection] { collectionsStore }
 
     func createCollection(name: String) async throws -> RecipeCollection {
+        if failsCollectionWrites { throw URLError(.unknown) }
         let created = RecipeCollection(
             id: UUID(),
             name: name,
@@ -374,6 +376,7 @@ final class FakeRecipeDetailDependencies: RecipeDetailDependencies, @unchecked S
     }
 
     func setCollections(forRecipe recipeID: Int, to collectionIDs: Set<UUID>) async throws {
+        if failsCollectionWrites { throw URLError(.unknown) }
         membershipByRecipe[recipeID] = collectionIDs
     }
 }

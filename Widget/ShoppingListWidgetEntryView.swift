@@ -38,6 +38,7 @@ struct ShoppingListWidgetEntryView: View {
                         Image(systemName: "circle").foregroundStyle(DODColor.burntOrange)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Check off \(item.text)")
                 }
             }
             Spacer(minLength: 0)

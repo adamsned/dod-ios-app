@@ -71,6 +71,7 @@ extension SavedViewModel {
             return created
         } catch {
             DODLog.persistence.error("create collection failed: \(String(describing: error))")
+            collectionErrorMessage = "Couldn't create the collection. Try again."
             return nil
         }
     }
@@ -92,6 +93,7 @@ extension SavedViewModel {
             await loadCollections()
         } catch {
             DODLog.persistence.error("rename collection failed: \(String(describing: error))")
+            collectionErrorMessage = "Couldn't rename the collection. Try again."
         }
     }
 
@@ -103,6 +105,7 @@ extension SavedViewModel {
             await loadCollections()
         } catch {
             DODLog.persistence.error("delete collection failed: \(String(describing: error))")
+            collectionErrorMessage = "Couldn't delete the collection. Try again."
         }
     }
 
@@ -127,6 +130,7 @@ extension SavedViewModel {
             await loadCollections()
         } catch {
             DODLog.persistence.error("set collections failed: \(String(describing: error))")
+            collectionErrorMessage = "Couldn't update your collections. Try again."
         }
     }
 }
