@@ -9,21 +9,27 @@ import Testing
 struct NewPostsDiffResolveTests {
 
     @Test func firstRunRecordsBaselineWithoutNotifying() {
-        let result = NewPostsDiff.resolve(latestPostIDs: [10, 25, 7], lastSeen: nil)
+        let result = NewPostsDiff.resolve(latestPostIDs: [25, 10, 7], lastSeen: nil)
         #expect(result.toNotify.isEmpty)
         #expect(result.newLastSeen == 25)
     }
 
-    @Test func someNewPostsNotifiesOnlyIDsAboveLastSeenNewestFirst() {
-        let result = NewPostsDiff.resolve(latestPostIDs: [18, 20, 25, 30, 22], lastSeen: 20)
-        #expect(result.toNotify == [30, 25, 22])
-        #expect(result.newLastSeen == 30)
+    @Test func notifiesPostsPublishedAfterLastSeenWhateverTheirIDs() {
+        let result = NewPostsDiff.resolve(latestPostIDs: [26, 30, 22, 25, 18], lastSeen: 25)
+        #expect(result.toNotify == [26, 30, 22])
+        #expect(result.newLastSeen == 26)
     }
 
     @Test func noNewPostsLeavesLastSeenUnchanged() {
-        let result = NewPostsDiff.resolve(latestPostIDs: [10, 20, 30], lastSeen: 50)
+        let result = NewPostsDiff.resolve(latestPostIDs: [30, 20, 10], lastSeen: 30)
         #expect(result.toNotify.isEmpty)
-        #expect(result.newLastSeen == 50)
+        #expect(result.newLastSeen == 30)
+    }
+
+    @Test func missingLastSeenFallsBackToHigherIDsAndRebaselines() {
+        let result = NewPostsDiff.resolve(latestPostIDs: [30, 20, 10], lastSeen: 50)
+        #expect(result.toNotify.isEmpty)
+        #expect(result.newLastSeen == 30)
     }
 
     @Test func emptyInputWithExistingLastSeenIsANoOp() {
@@ -36,12 +42,6 @@ struct NewPostsDiffResolveTests {
         let result = NewPostsDiff.resolve(latestPostIDs: [], lastSeen: nil)
         #expect(result.toNotify.isEmpty)
         #expect(result.newLastSeen == nil)
-    }
-
-    @Test func outOfOrderInputIsSortedDescendingInToNotify() {
-        let result = NewPostsDiff.resolve(latestPostIDs: [9, 3, 7, 1], lastSeen: 5)
-        #expect(result.toNotify == [9, 7])
-        #expect(result.newLastSeen == 9)
     }
 
     /// Regression for the dup-id bug: a malformed WP page repeating a post

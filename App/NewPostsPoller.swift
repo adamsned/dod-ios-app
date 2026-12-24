@@ -34,7 +34,7 @@ import Foundation
 @MainActor
 final class NewPostsPoller {
 
-    /// `UserDefaults` key for the highest WP post id this install has ever
+    /// `UserDefaults` key for the newest published post this install has ever
     /// seen. `nil` (key absent) means "never polled" — the FIRST poll
     /// records a baseline without notifying (`NewPostsDiff` first-run rule),
     /// so a fresh install never gets a backlog of notifications for posts
