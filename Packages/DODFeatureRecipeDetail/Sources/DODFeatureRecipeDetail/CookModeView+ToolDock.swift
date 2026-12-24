@@ -42,6 +42,8 @@ extension CookModeView {
                     }
                 }
             }
+            // DUT-3376 — cap the dock's text size so up to four rows never cover the step text.
+            .dynamicTypeSize(...Self.toolDockMaxTypeSize)
             // Floats over the scrolling step text.
             .shadow(color: .black.opacity(0.22), radius: 14, x: 0, y: 6)
             .frame(maxWidth: toolDockMaxWidth)
@@ -53,6 +55,9 @@ extension CookModeView {
             .accessibilityIdentifier("cook-mode-tool-dock")
         }
     }
+
+    /// The largest Dynamic Type size the tool dock honours (DUT-3376).
+    nonisolated static let toolDockMaxTypeSize: DynamicTypeSize = .accessibility1
 
     /// A comfortable dock width on iPad's wide canvas; full width on iPhone.
     private var toolDockMaxWidth: CGFloat { isPadIdiom ? 640 : .infinity }
