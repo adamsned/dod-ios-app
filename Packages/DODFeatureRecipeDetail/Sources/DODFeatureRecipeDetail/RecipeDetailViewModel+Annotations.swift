@@ -18,9 +18,12 @@ extension RecipeDetailViewModel {
         await dependencies.loadRecipeAnnotation(recipeID: annotationRecipeID)
     }
 
-    /// Persist this recipe's annotation (best-effort; errors are swallowed
-    /// inside the dependency's live impl — the drawing UI never blocks on I/O).
+    /// Persist this recipe's annotation. The drawing UI never blocks on I/O, but
+    /// a failed write (for example storage full) surfaces as a snackbar.
     func saveAnnotation(_ record: RecipeAnnotationRecord) async {
-        _ = await dependencies.saveRecipeAnnotation(record, recipeID: annotationRecipeID)
+        let saved = await dependencies.saveRecipeAnnotation(record, recipeID: annotationRecipeID)
+        if !saved {
+            snackbarMessage = "Couldn't save your drawing. Free up space and try again."
+        }
     }
 }
