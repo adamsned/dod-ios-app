@@ -69,9 +69,9 @@ struct CollectionsShelf: View {
                 .font(DODType.caption)
                 .padding(.horizontal, DODSpacing.sm)
                 .padding(.vertical, DODSpacing.xs)
-                .foregroundStyle(DODColor.accent)
+                .foregroundStyle(DODColor.accentText)
                 .overlay(
-                    Capsule().strokeBorder(DODColor.accent, lineWidth: 1)
+                    Capsule().strokeBorder(DODColor.accentText, lineWidth: 1)
                 )
         }
         .buttonStyle(.plain)
@@ -91,7 +91,7 @@ struct CollectionsShelf: View {
                 .padding(.vertical, DODSpacing.xs)
                 .foregroundStyle(isSelected ? DODColor.labelOnAccent : DODColor.label)
                 .background(
-                    Capsule().fill(isSelected ? DODColor.accent : DODColor.surfaceElevated)
+                    Capsule().fill(isSelected ? DODColor.accentText : DODColor.surfaceElevated)
                 )
         }
         .buttonStyle(.plain)
