@@ -190,6 +190,7 @@ struct SubstitutionSheet: View {
                 .background(Capsule().fill(isSelected ? DODColor.accent : DODColor.surfaceElevated))
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     // MARK: - Loading / not-found

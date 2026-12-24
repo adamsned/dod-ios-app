@@ -140,6 +140,8 @@ public struct TabBarCallout: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onActivate() }
         .accessibilityAction(named: Text(activateActionName)) { onActivate() }
+        // DUT-3372: uncapped, the bubble covers the whole feed at the largest sizes.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private var bubbleShape: DownTailBubble {
