@@ -10,10 +10,11 @@ it. CI keeps gating every pull request (build + tests on the simulator); this
 release workflow only archives and uploads when you explicitly ask for a
 release.
 
-Status: the workflow, the export options, and these docs are committed, but the
-pipeline cannot authenticate to Apple until the maintainer adds the secrets
-listed below. Until then, a run will fail at the signing/upload step. The
-project-generation steps (xcodegen, package resolve) run fine without secrets.
+## Current state
+
+The **Release (TestFlight)** and **CI** workflows are disabled on GitHub. TestFlight builds are made by the maintainer's own automation, outside this repo: it follows the same steps as `release.yml` (XcodeGen, timestamp build number, Release archive, export with `exportOptions.plist`, `altool` upload) on a Mac, with the keys in a local file. Merging a pull request does not by itself start a GitHub release.
+
+The rest of this section describes `release.yml`, which works again only after the workflow is re-enabled (Actions tab, or `gh workflow enable release.yml`). Besides the signing secrets it **fails the archive** unless `SIWA_REVOKE_BASE_URL` and `SIWA_REVOKE_APP_SECRET` are set ([`backend/siwa-revoke`](../backend/siwa-revoke/README.md)). Optional: `DOD_COMMENT_API_KEY`, `GA4_MEASUREMENT_ID`, `GA4_API_SECRET`, `DOD_PUSH_BASE_URL`, `DOD_PUSH_APP_SECRET`.
 
 
 ## What the pipeline does, end to end
@@ -50,9 +51,9 @@ Store Connect, and fill in "What to Test" (see `Marketing/TestFlight.md`).
 App Store Connect rejects a build number (CFBundleVersion) that has already been
 accepted for the current marketing version. A build number can never be re-used.
 
-The maintainer currently bumps CFBundleVersion by hand in `project.yml` (it
+`CFBundleVersion` is set by hand in `project.yml` (it
 lives in three places kept in lockstep: the App, the Widget, and the
-LiveActivity) as a small integer such as "4". That manual scheme is fine for
+LiveActivity) as a small integer such as "5". That manual scheme is fine for
 local and manual Xcode builds.
 
 To avoid colliding with the manual bumps and to stay strictly monotonic without
@@ -69,7 +70,7 @@ Why this exact shape:
   would exceed 2^32 and be rejected, which is why the value is dotted.
 - It always sorts above the maintainer's small hand-bumped integers (4, 5, ...),
   so the manual lane and the CD lane never collide regardless of order.
-- It is independent of the marketing version (1.0); only the build number moves.
+- It is independent of the marketing version (2.0); only the build number moves.
   The marketing version is still controlled by MARKETING_VERSION in
   `project.yml`.
 
@@ -224,46 +225,13 @@ By tag (recommended for a real release, leaves an audit trail):
 Any tag matching `release-*` triggers the workflow. The build number is still
 the UTC timestamp computed at run time, independent of the tag text.
 
-Building from a development branch (for example `v2`):
-Anyone with write access can ship a TestFlight build of the branch they are
-developing on. Nothing restricts the release workflow to main.
-    gh workflow run release.yml --ref v2
-or Actions -> Release (TestFlight) -> Run workflow -> pick `v2` in the branch
-dropdown. Tagging works too: tag a commit on the branch and push it:
-    git tag release-v2-2026.09.28.1 origin/v2
-    git push origin release-v2-2026.09.28.1
+Building from another branch (for example `release/v1`):
+    gh workflow run release.yml --ref release/v1
 The version testers see comes from `MARKETING_VERSION` in that branch's
-`project.yml` (v2 is 2.0, main is 1.0), so each line shows up as its own
-version in TestFlight and the two never collide. Build numbers are UTC
-timestamps, so they stay unique across branches. The release workflow does
-not run tests or lint, so check CI on the branch before shipping to testers.
+`project.yml` (main is 2.0). Build numbers are UTC timestamps, so they stay
+unique across branches. The release workflow does not run tests or lint.
 
-Build automatically when a PR merges (`[testflight]`):
-Put `[testflight]` anywhere in the PR title, for example
-    [testflight] Saved tab: new empty state
-When the PR is squash-merged into `v2` (or `main`), the merge commit carries
-the tag and the release workflow starts on its own. Nobody has to watch the
-PR or run anything after the merge. This works with auto-merge too: turn on
-auto-merge, and the build starts as soon as CI goes green and GitHub merges.
-Details:
-- Only pushes to `main` or `v2` whose commit message contains `[testflight]`
-  build. Every other merge is skipped, so this never uploads by accident.
-- A PR with a single commit squashes to that commit's title, not the PR
-  title. For a one-commit PR, put `[testflight]` in the commit message too
-  (anywhere in the message works).
-- Tagged builds (`release-*`) and manual runs work exactly as before.
-- This goes live on `v2` when PR #860 merges, and on `main` once `v2` is
-  merged into it.
-
-Note: the pipeline does NOT auto-deploy on every push to main, by design
-(only `[testflight]` pushes build, see above). If you
-ever want that, replace the `push: tags:` trigger block in
-`.github/workflows/release.yml` with:
-    push:
-      branches: [main]
-and remove the tag filter. Be aware this uploads a TestFlight build on every
-merge to main, which burns runner minutes and App Store Connect processing on
-every change; the tag-based trigger is the safer default.
+A push or merge to a branch never starts a release: the only triggers are a `release-*` tag and a manual run.
 
 
 ## What you must do to finish enabling this
@@ -310,7 +278,7 @@ Notes and gotchas:
 - The first archive on a fresh signing setup can take longer while Xcode creates
   the distribution certificate and profiles; later runs are faster.
 - If the upload is rejected for a re-used build number, it means a build with
-  that CFBundleVersion already exists for marketing version 1.0; because the
+  that CFBundleVersion already exists for the same marketing version; because the
   scheme is a UTC timestamp this should not happen unless two runs start in the
   same minute (the concurrency group serializes runs to prevent that).
 - altool is the scriptable uploader and remains current in Xcode 26
@@ -333,8 +301,8 @@ the one-time owner setup.
 ## What it does, end to end
 
 1. The `report-failures` job in `.github/workflows/ci.yml` runs at the end of
-   every CI run, but only when `failure() && github.ref == 'refs/heads/main'` is
-   true. That means it is a strict no-op on green runs and on every pull request
+   every CI run, but only when a job failed on `main` or
+   `v2`. That means it is a no-op on green runs and on every pull request
    (PR runs have a `refs/pull/<n>/merge` ref, never `refs/heads/main`), so PR
    branches never file issues.
 2. It collects which needed jobs failed by reading the `needs.*.result` contexts
