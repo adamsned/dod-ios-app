@@ -35,6 +35,8 @@ public final class CookModeViewModel {
     public private(set) var currentStepIndex: Int = 0
     public private(set) var isFinished: Bool = false
     public var checkedIngredientIDs: Set<UUID>
+    /// Feeds the Cook Streak widget. A `var` so tests can inject a store.
+    var cookLog: WidgetSnapshotStore? = WidgetSnapshotStore()
 
     /// Whether Voice Mode (US-40) is reading steps aloud. **Off** every time
     /// Cook Mode is entered and **not** persisted across sessions — a deliberate
@@ -154,9 +156,7 @@ public final class CookModeViewModel {
         }
     }
 
-    /// Total number of steps, derived from the recipe. Zero if the recipe
-    /// has no instructions parsed (Cook Mode shouldn't even be presented in
-    /// that case — guarded by the entry CTA).
+    /// Total number of steps. Zero if the recipe has no instructions parsed (the entry CTA guards that).
     public var stepCount: Int {
         recipe.instructions.count
     }
@@ -366,6 +366,7 @@ public final class CookModeViewModel {
             currentStepIndex += 1
         } else {
             isFinished = true
+            cookLog?.recordFinishedCook()
         }
         // AC-40.3 — re-read on any step change while Voice Mode is on; silent while paused (DUT-1393).
         voiceFollowStepChange()

@@ -26,6 +26,16 @@ struct CookModeLayoutTests {
     }
 
     @Test
+    func doneCardScrollsAtAccessibilitySize() {
+        #expect(CookModeLayout.doneCardScrolls(isAccessibilitySize: true))
+    }
+
+    @Test
+    func doneCardFixedAtDefaultSize() {
+        #expect(!CookModeLayout.doneCardScrolls(isAccessibilitySize: false))
+    }
+
+    @Test
     func clampedPinnedPaneWidth() {
         #expect(CookModeLayout.clampedPinnedPaneWidth(containerWidth: 1000) == 380)
         #expect(CookModeLayout.clampedPinnedPaneWidth(containerWidth: 500) == 280)

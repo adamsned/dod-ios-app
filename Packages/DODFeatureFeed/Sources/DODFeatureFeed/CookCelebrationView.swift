@@ -68,6 +68,19 @@ public struct CookCelebrationView: View {
     }
 
     private var celebrationBody: some View {
+        // Scrolls at large text; at default sizes the min height keeps the Spacers centering it.
+        GeometryReader { proxy in
+            ScrollView {
+                celebrationContent.frame(minHeight: proxy.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .background(DODColor.surface.ignoresSafeArea())
+        .sensoryFeedback(.success, trigger: appearTick)
+        .onAppear { appearTick &+= 1 }
+    }
+
+    private var celebrationContent: some View {
         VStack(spacing: DODSpacing.md) {
             Spacer()
             // The celebratory message — combined into a single VO element so it
@@ -97,14 +110,12 @@ public struct CookCelebrationView: View {
             Button(buttonTitle) { onDismiss() }
                 .dodProminentButton()
                 .tint(DODColor.burntOrange)
+                .accessibilityIdentifier("dod.celebration.dismiss")
             Button("Quick pan care") { showsPanCare = true }
                 .accessibilityIdentifier("dod.celebration.panCare")
         }
         .padding(DODSpacing.xl)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(DODColor.surface.ignoresSafeArea())
-        .sensoryFeedback(.success, trigger: appearTick)
-        .onAppear { appearTick &+= 1 }
+        .frame(maxWidth: .infinity)
     }
 
     private var emoji: String {

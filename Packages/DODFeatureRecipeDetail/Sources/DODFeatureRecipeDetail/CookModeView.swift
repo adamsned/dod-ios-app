@@ -31,6 +31,11 @@ public struct CookModeView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// DUT-1017 — foldable posture; `.tent` swaps in the two-pane layout.
     @Environment(\.cookModePosture) var cookModePosture
+    /// DUT-3375 — at accessibility text sizes the Done card scrolls instead of clipping.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    private var doneCardScrolls: Bool {
+        CookModeLayout.doneCardScrolls(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
+    }
     /// DUT-137 — re-evaluated live on Stage Manager / Split View resize; state in
     /// `viewModel` is untouched so no cook state is lost.
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -170,9 +175,18 @@ public struct CookModeView: View {
                     // TOP safe area is ignored so the player + counter clear the home indicator.
                     if cookModePosture.usesTwoPane(isFinished: viewModel.isFinished) {
                         tentLayout
+                    } else if viewModel.isFinished, doneCardScrolls {
+                        // DUT-3375 — accessibility sizes: the Done card scrolls above the controls.
+                        ScrollView {
+                            VStack(spacing: 0) {
+                                heroView(topInset: topInset)
+                                stepBody
+                            }
+                        }
+                        .ignoresSafeArea(.container, edges: .top)
                     } else if viewModel.isFinished {
                         // Done: hero pinned, celebratory card centered in the
-                        // space above the controls (Spacers, no scroll needed).
+                        // space above the controls (Spacers, default sizes).
                         VStack(spacing: 0) {
                             heroView(topInset: topInset)
                             Spacer(minLength: 0)

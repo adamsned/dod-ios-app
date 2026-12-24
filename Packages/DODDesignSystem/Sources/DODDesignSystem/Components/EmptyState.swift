@@ -34,6 +34,27 @@ public struct EmptyState: View {
     }
 
     public var body: some View {
+        // DUT-3373 — fall back to a ScrollView when the content is taller than the
+        // space it is given (large Dynamic Type), so the CTA stays reachable.
+        // Inside an existing ScrollView the vertical proposal is unbounded, so the
+        // first child fits and the layout is unchanged.
+        ViewThatFits(in: .vertical) {
+            content
+            ScrollView { content }
+        }
+        // DUT-695 — cap the prose/CTA reading width BEFORE the infinity centering
+        // so the content doesn't span the full iPad canvas. 420 is wider than the
+        // iPhone content region, so compact layouts (and their L4 snapshots) stay
+        // byte-identical; only wide (iPad) width is bounded + centered.
+        .frame(maxWidth: 420)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // US-43 Phase d (T-713) — warm cream backdrop for empty states, per
+        // CL-110 ("softness when nothing is there"). This is the first view
+        // consumer of `SurfaceWarm` (collapses to the elevated surface in dark).
+        .background(DODColor.surfaceWarm)
+    }
+
+    private var content: some View {
         VStack(spacing: DODSpacing.md) {
             Image(systemName: systemImage)
                 .font(.system(size: 48, weight: .light))
@@ -64,16 +85,6 @@ public struct EmptyState: View {
             }
         }
         .padding(DODSpacing.xl)
-        // DUT-695 — cap the prose/CTA reading width BEFORE the infinity centering
-        // so the content doesn't span the full iPad canvas. 420 is wider than the
-        // iPhone content region, so compact layouts (and their L4 snapshots) stay
-        // byte-identical; only wide (iPad) width is bounded + centered.
-        .frame(maxWidth: 420)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // US-43 Phase d (T-713) — warm cream backdrop for empty states, per
-        // CL-110 ("softness when nothing is there"). This is the first view
-        // consumer of `SurfaceWarm` (collapses to the elevated surface in dark).
-        .background(DODColor.surfaceWarm)
     }
 }
 
