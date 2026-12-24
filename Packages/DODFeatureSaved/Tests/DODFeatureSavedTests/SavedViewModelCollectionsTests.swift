@@ -113,6 +113,8 @@ import Testing
         await viewModel.createCollection(name: "Old")
         let id = viewModel.collections[0].id
         await viewModel.renameCollection(id: id, name: "New")
+        await viewModel.setCollections(forRecipe: 1, to: [id])
+        #expect(viewModel.collectionErrorMessage == nil)
         #expect(viewModel.collections.first?.name == "New")
     }
 
@@ -127,5 +129,7 @@ import Testing
         #expect(viewModel.collectionErrorMessage == "Couldn't rename the collection. Try again.")
         await viewModel.deleteCollection(id: UUID())
         #expect(viewModel.collectionErrorMessage == "Couldn't delete the collection. Try again.")
+        await viewModel.setCollections(forRecipe: 1, to: [])
+        #expect(viewModel.collectionErrorMessage == "Couldn't update your collections. Try again.")
     }
 }

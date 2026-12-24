@@ -130,6 +130,7 @@ extension SavedViewModel {
             await loadCollections()
         } catch {
             DODLog.persistence.error("set collections failed: \(String(describing: error))")
+            collectionErrorMessage = "Couldn't update your collections. Try again."
         }
     }
 }
