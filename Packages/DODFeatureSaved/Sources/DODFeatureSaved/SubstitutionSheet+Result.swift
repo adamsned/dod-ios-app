@@ -58,6 +58,7 @@ extension SubstitutionSheet {
                     optionRow(option, selected: index == optionSelection)
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(index == optionSelection ? .isSelected : [])
                 .accessibilityIdentifier("shopping-substitution-option-\(index)")
             }
         }
