@@ -79,4 +79,23 @@ import Testing
         #expect(stats.streakDays == 1)
         #expect(stats.cooksThisWeek == 1)
     }
+
+    // DUT-3391: Cook Mode and the Cooking Journal can both report one cook.
+    @Test func finishedCookReportedTwiceWithinTenMinutesCountsOnce() throws {
+        let store = WidgetSnapshotStore(defaults: try Self.freshDefaults())
+        let first = Date(timeIntervalSince1970: 1_800_000_000)
+        store.recordFinishedCook(at: first)
+        store.recordFinishedCook(at: first.addingTimeInterval(599))
+        store.recordFinishedCook(at: first.addingTimeInterval(-599))
+        #expect(store.readCookDates() == [first])
+    }
+
+    @Test func finishedCooksTenMinutesApartBothCount() throws {
+        let store = WidgetSnapshotStore(defaults: try Self.freshDefaults())
+        let first = Date(timeIntervalSince1970: 1_800_000_000)
+        let second = first.addingTimeInterval(600)
+        store.recordFinishedCook(at: first)
+        store.recordFinishedCook(at: second)
+        #expect(store.readCookDates() == [first, second])
+    }
 }
