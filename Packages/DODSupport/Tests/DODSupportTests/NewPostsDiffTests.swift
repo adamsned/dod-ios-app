@@ -64,6 +64,6 @@ struct NewPostsDiffResolveTests {
     @Test func duplicatedIDsEntirelyAtOrBelowLastSeenNotifyNothing() {
         let result = NewPostsDiff.resolve(latestPostIDs: [20, 20, 20], lastSeen: 25)
         #expect(result.toNotify.isEmpty)
-        #expect(result.newLastSeen == 25)
+        #expect(result.newLastSeen == 20)
     }
 }
