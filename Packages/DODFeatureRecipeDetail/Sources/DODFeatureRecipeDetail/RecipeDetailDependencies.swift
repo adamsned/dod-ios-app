@@ -192,7 +192,7 @@ public protocol RecipeDetailDependencies: Sendable {
     // routing live in `RecipeDetailDependencies+Annotations.swift`; the record
     // is Foundation-only `Data` so this seam stays platform-agnostic.
     func loadRecipeAnnotation(recipeID: Int) async -> RecipeAnnotationRecord?
-    func saveRecipeAnnotation(_ record: RecipeAnnotationRecord, recipeID: Int) async
+    func saveRecipeAnnotation(_ record: RecipeAnnotationRecord, recipeID: Int) async -> Bool
 
     // MARK: - Recipe collections (DUT-1340)
     //
