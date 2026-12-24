@@ -91,12 +91,14 @@ struct RecipeCollectionPickerSheet: View {
                 if selection.contains(collection.id) {
                     Image(systemName: "checkmark")
                         .foregroundStyle(DODColor.accent)
+                        .accessibilityHidden(true)
                 }
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("dod.detail.addToCollection.membershipRow")
+        .accessibilityAddTraits(selection.contains(collection.id) ? .isSelected : [])
     }
 
     private var createRow: some View {
