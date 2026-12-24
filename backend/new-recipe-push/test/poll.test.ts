@@ -87,6 +87,21 @@ describe("poll", () => {
     expect(new Set(apns.calls.map((c) => JSON.parse(c.body).postId))).toEqual(new Set([11, 12, 13, 14, 15]))
   })
 
+  it("sends a post drafted before the last one sent but published after it", async () => {
+    const { kv, run } = await setup()
+    await kv.put(LAST_SEEN_KEY, "20")
+    expect((await run([wp(12, "Early draft"), wp(20, "Sent")])).processed).toEqual([12])
+    expect(await kv.get(LAST_SEEN_KEY)).toBe("12")
+  })
+
+  it("an unpublished last-seen post rebaselines to the newest", async () => {
+    const { kv, apns, run } = await setup()
+    await kv.put(LAST_SEEN_KEY, "30")
+    await run([wp(12, "A"), wp(11, "B")])
+    expect(apns.calls.length).toBe(0)
+    expect(await kv.get(LAST_SEEN_KEY)).toBe("12")
+  })
+
   it("deletes dead tokens and keeps tokens that merely failed transiently", async () => {
     const { kv, run } = await setup({ [TOKEN_A]: [[410, "Unregistered"]], [TOKEN_B]: [[503, "ServiceUnavailable"]] })
     await kv.put(LAST_SEEN_KEY, "10")
