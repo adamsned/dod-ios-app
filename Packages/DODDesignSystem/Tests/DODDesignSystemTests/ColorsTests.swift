@@ -40,24 +40,27 @@ import Testing
     }
 }
 
+private struct Colorset: Decodable {
+    let colors: [ColorsetEntry]
+}
+private struct ColorsetEntry: Decodable {
+    let color: ColorsetValue
+}
+private struct ColorsetValue: Decodable {
+    let components: [String: String]
+}
+
 /// DUT-3265: caption text in `accentText` must pass WCAG AA on the light surface. Reads the
 /// catalog JSON, so it also runs under `swift test` on macOS.
 @Suite("accentText contrast") struct AccentTextContrastTests {
 
-    private struct Catalog: Decodable {
-        struct Entry: Decodable {
-            struct Value: Decodable { let components: [String: String] }
-            let color: Value
-        }
-        let colors: [Entry]
-    }
-
     /// WCAG relative luminance of a colorset's light (first) value.
     private func luminance(_ name: String) throws -> Double {
-        let url = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Sources/DODDesignSystem/Resources/Colors.xcassets/\(name).colorset/Contents.json")
-        let components = try JSONDecoder().decode(Catalog.self, from: Data(contentsOf: url)).colors[0].color.components
+        var url = URL(fileURLWithPath: #filePath)
+        for _ in 0..<3 { url.deleteLastPathComponent() }
+        url.appendPathComponent("Sources/DODDesignSystem/Resources/Colors.xcassets/\(name).colorset/Contents.json")
+        let catalog = try JSONDecoder().decode(Colorset.self, from: Data(contentsOf: url))
+        let components = catalog.colors[0].color.components
         let linear = try ["red", "green", "blue"].map { key in
             let hex = try #require(components[key]).dropFirst(2)
             let value = Double(try #require(Int(hex, radix: 16))) / 255
