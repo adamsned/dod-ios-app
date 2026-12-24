@@ -37,7 +37,7 @@ extension TemperatureConverter {
         }
         // Single form: "<value><unit>".
         guard let unit = readUnitSuffix(in: text, from: first.range.upperBound),
-              !isCupAbbreviation(text[first.range.upperBound..<unit.end], after: first)
+            !isCupAbbreviation(text[first.range.upperBound..<unit.end], after: first)
         else {
             return nil
         }
