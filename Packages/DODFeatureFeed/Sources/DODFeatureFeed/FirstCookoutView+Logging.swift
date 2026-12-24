@@ -60,6 +60,7 @@ extension FirstCookoutView {
         guard !hasLoggedCook, !loggedRecipeIDs.contains(cookout.recipeID) else { return }
         hasLoggedCook = true
         loggedRecipeIDs.insert(cookout.recipeID)
+        WidgetSnapshotStore()?.recordFinishedCook()
         let photoID = savePhotoOffMain()
         // DUT-324 — carry the written reflection through as the cook's note.
         let trimmedReflection = reflection.trimmingCharacters(in: .whitespacesAndNewlines)
