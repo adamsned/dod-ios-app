@@ -61,7 +61,8 @@ public enum RecipeHeatProfile {
         let searchTexts = stepTexts + [recipe.title]
 
         let temperatures = searchTexts.flatMap { TemperatureConverter.fahrenheitValues(in: $0) }
-        guard let ovenTempF = temperatures.max() else {
+        // Below this a number is a doneness or liquid temperature ("until it reaches 165°F"), not the oven.
+        guard let ovenTempF = temperatures.filter({ $0 >= 225 }).max() else {
             // No explicit-unit temperature anywhere — not confident, hide the nudge.
             return nil
         }
@@ -76,12 +77,12 @@ public enum RecipeHeatProfile {
     /// ``CharcoalRecipeConverter/CookTask``. Order matters: the first group
     /// whose keyword appears wins, so more specific/decisive methods (searing,
     /// simmering) are checked before the broad bake bucket. Keywords are
-    /// matched case-insensitively as substrings of the combined title + steps.
+    /// matched case-insensitively as whole words (plurals and -ed/-ing included), so "saucepan" is not "sauce".
     private static let taskKeywords: [(task: CharcoalRecipeConverter.CookTask, keywords: [String])] = [
         // Direct bottom heat — searing / frying.
         (.fry, ["sear", "fry", "fried", "deep-fry", "pan-fry"]),
         // Bottom-led gentle heat — stews, beans, sauces held low.
-        (.simmer, ["stew", "beans", "chili", "soup", "simmer", "braise", "braised", "sauce"]),
+        (.simmer, ["stew", "beans", "chili", "soup", "simmer", "braise", "braised", "braising", "sauce"]),
         // Even all-around heat — whole birds and roasts.
         (.roast, ["roast", "whole chicken", "whole turkey", "turkey", "prime rib"]),
         // Lid-heavy heat — breads, cakes, cobblers, casseroles, biscuits.
@@ -97,9 +98,13 @@ public enum RecipeHeatProfile {
         instructions: [String]
     ) -> CharcoalRecipeConverter.CookTask {
         let haystack = ([title] + instructions).joined(separator: " ").lowercased()
-        for entry in taskKeywords where entry.keywords.contains(where: haystack.contains) {
+        for entry in taskKeywords where entry.keywords.contains(where: { containsWord($0, in: haystack) }) {
             return entry.task
         }
         return .bake
+    }
+
+    private static func containsWord(_ keyword: String, in haystack: String) -> Bool {
+        haystack.range(of: "\\b\(keyword)(s|es|ed|ing)?\\b", options: .regularExpression) != nil
     }
 }

@@ -278,7 +278,10 @@ public struct ProfileEditView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This will remove your display name, email, and any future comments will be attributed to a guest.")
+            Text(
+                "This removes your display name and email and deletes your Cooking Journal and its photos. "
+                    + "Future comments will be attributed to a guest."
+            )
         }
         // T-743 / CL-140 / AC-44.16 — the custom back chevron taps into
         // this dialog when the form is dirty. Sign Out + Delete Profile

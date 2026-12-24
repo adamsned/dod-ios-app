@@ -41,6 +41,8 @@ extension RootView {
             // rather than lost — mirroring the DUT-678 revoke-failure logging.
             do {
                 try await store.deleteAllCookLogs()
+                // Now, not at the next foreground: system search still shows the notes and photos.
+                await CookJournalSpotlightBaseline.shared.reindex()
             } catch {
                 DODLog.persistence.error(
                     "Cook-journal teardown clear FAILED during account Sign Out / Delete; other teardown steps still completed. error=\(String(describing: error), privacy: .public)"
