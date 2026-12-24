@@ -51,7 +51,7 @@ public struct CookJournalView: View {
     /// + `currentWeeklyStreak` + `mostCooked` over the whole history every render.
     @State private var stats = JournalStats()
     /// DUT-3198 — the journal search query (title or note).
-    @State private var searchText = ""
+    @State var searchText = ""
     @Environment(\.dismiss) private var dismiss
 
     /// DUT-694 (PR-D) — a titled failure message for the delete/edit error alert.
