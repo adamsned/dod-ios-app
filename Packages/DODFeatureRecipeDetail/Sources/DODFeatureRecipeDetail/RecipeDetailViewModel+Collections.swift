@@ -53,6 +53,7 @@ extension RecipeDetailViewModel {
             DODLog.persistence.error(
                 "commit collections failed: \(String(describing: error))"
             )
+            snackbarMessage = "Couldn't update your collections. Try again."
         }
     }
 }

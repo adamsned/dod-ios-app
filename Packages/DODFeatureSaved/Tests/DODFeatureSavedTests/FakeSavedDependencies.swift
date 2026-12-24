@@ -163,6 +163,7 @@ final class FakeSavedDependencies: SavedDependencies, @unchecked Sendable {
     }
 
     func setCollections(forRecipe recipeID: Int, to ids: Set<UUID>) async throws {
+        if shouldFail { throw URLError(.unknown) }
         storedCollections = storedCollections.map { collection in
             var members = collection.recipeIDs.filter { $0 != recipeID }
             if ids.contains(collection.id) { members.append(recipeID) }
