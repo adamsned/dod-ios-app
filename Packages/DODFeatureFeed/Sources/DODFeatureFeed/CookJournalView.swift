@@ -245,6 +245,11 @@ extension CookJournalView {
         }
     }
 
+    /// DUT-3198 — true when the query has any non-whitespace character.
+    nonisolated static func isSearching(query: String) -> Bool {
+        !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     /// DUT-3198 — the cooks shown as rows; stats still derive from all `cooks`.
     private var visibleCooks: [CookLogEntry] {
         Self.matching(cooks, query: searchText)
