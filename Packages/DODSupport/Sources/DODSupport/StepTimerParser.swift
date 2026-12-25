@@ -133,6 +133,7 @@ public enum StepTimerParser {
         // "1 hour 30 minutes"), not after intervening words — "1 hour, then rest 30
         // minutes" must stay 1 hour. `nextQuantityUnit` scans arbitrarily far, so
         // require a numeric quantity right at the glue-skipped index.
+        if text[skipped...].lowercased().hasPrefix("a half") { return currentUnit.seconds / 2 }
         guard skipped < text.endIndex, text[skipped].isNumber else { return 0 }
         guard let next = nextQuantityUnit(in: text, from: skipped) else { return 0 }
         guard next.unit.seconds < currentUnit.seconds else { return 0 }
