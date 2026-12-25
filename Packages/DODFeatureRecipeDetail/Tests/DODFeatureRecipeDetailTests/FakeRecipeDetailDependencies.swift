@@ -2,6 +2,7 @@ import DODAnalytics
 import DODDomain
 import DODFeatureProfile
 import DODNetworking
+import DODPersistence
 import Foundation
 
 @testable import DODFeatureRecipeDetail
@@ -347,6 +348,18 @@ final class FakeRecipeDetailDependencies: RecipeDetailDependencies, @unchecked S
     func addToShoppingList(_ recipe: Recipe) async -> AddToShoppingListResult {
         addToShoppingListRecipes.append(recipe)
         return addToShoppingListResult
+    }
+
+    // MARK: - Handwritten annotations (DUT-3371)
+
+    /// When true, ``saveRecipeAnnotation(_:recipeID:)`` reports a failed write.
+    var failsAnnotationSave = false
+    /// Recipe ids the fake was asked to save an annotation for.
+    private(set) var savedAnnotationIDs: [Int] = []
+
+    func saveRecipeAnnotation(_ record: RecipeAnnotationRecord, recipeID: Int) async -> Bool {
+        savedAnnotationIDs.append(recipeID)
+        return !failsAnnotationSave
     }
 
     // MARK: - Recipe collections (DUT-1340)
