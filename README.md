@@ -1,98 +1,103 @@
 # Dutch Oven Daddy iOS App
 
-Native iPhone + iPad reader for [dutchovendaddy.com](https://www.dutchovendaddy.com).
+Native iPhone and iPad app for [dutchovendaddy.com](https://www.dutchovendaddy.com): recipes and articles from the site, plus tools for cooking them in a Dutch oven. Minimum iOS 17. Current marketing version: 2.0 (`MARKETING_VERSION` in `project.yml`).
 
-Built spec-first. See [`specs/`](specs/) for the constitution, spec, plan, and task list — code traces back to them.
+## What the app does
 
-## Status
+Three tabs (a sidebar on iPad):
 
-Phase 6 — Iterate. v1.0 feature-complete; post-launch bugs DOD-NAV-1 (detail
-nav), list-scroll on iOS 26, and the XcodeGen Info.plist clobber are all fixed
-and locked by regression tests (REG-DOD-NAV-1, REG-DOD-LIST-SCROLL,
-REG-INFO-PLIST-CLOBBER — see `specs/dod-ios-app/spec.md`). Full test pyramid
-(L1 unit + L2 live-API + L3 UI smoke + L4 visual regression) wired into CI.
+- **Recipes**: the site's recipes and articles, search, Surprise Me, comments and star ratings.
+- **Saved**: saved recipes and collections, offline download, cooking profile.
+- **Tools**: Shopping List, Your First Cookout, Heat Coach, Cook Mode, Cooking Journal, Ask Dutch Oven Daddy, What Can I Cook Tonight?, and a link to BuzzyWaxx.
 
-**Consultant pass landing (2026-05-23):** Cook Mode (US-7), recipe detail
-polish, onboarding sheet (US-8), and the real app icon are in flight as the
-Phase 6 work cluster (T-300..T-305 in `specs/dod-ios-app/tasks.md`, authorized
-by `clarifications.md` CL-16/CL-17/CL-18). Cards switch to a 2-column compact /
-3-column regular grid (CC-9). Pre-TestFlight checklist tracked in
-[`Marketing/TestFlight.md`](Marketing/TestFlight.md).
+Also: home and lock screen widgets (Latest, Saved Recipes, Cooking Tip, Cook Streak, Shopping List, Pinned Collection), Control Center controls (iOS 18), Live Activities, Siri Shortcuts, Spotlight, `dod://` deep links and universal links, new recipe and article notifications, optional Sign in with Apple or Google, and Export My Data in Settings.
 
-**Phase 7 amendment (2026-05-24):** v1.0 now includes comments + ratings — US-13 (1–5 star ratings via WPRM), US-14 (read + post WP comments), US-15 (Keychain-stored guest identity, no accounts), authorized by `clarifications.md` CL-21/22/23.
+The on-device AI features (for example Ask Dutch Oven Daddy and the comment digest) use Apple's Foundation Models and need iOS 26 or later on a device that supports Apple Intelligence.
 
-## Read the spec first
+### Recently added
 
-This repo is built spec-first. If you're new, read in this order:
+- Search in the Cooking Journal by dish or note.
+- Clear Checked on the Shopping List.
+- Cook Streak widget.
+- Tips and gotchas digest above a recipe's comments (on-device AI).
+- On-device semantic fallback when a natural-language search finds nothing.
+- Spanish for part of the interface (see [`docs/localization.md`](docs/localization.md)).
 
-1. [`specs/constitution.md`](specs/constitution.md) — immutable rules (stack, testing, privacy, deps).
-2. [`specs/dod-ios-app/spec.md`](specs/dod-ios-app/spec.md) — user stories + acceptance criteria.
-3. [`specs/dod-ios-app/plan.md`](specs/dod-ios-app/plan.md) — architecture (modular Swift Packages).
-4. [`specs/dod-ios-app/tasks.md`](specs/dod-ios-app/tasks.md) — original task breakdown T-001..T-184.
-5. [`specs/dod-ios-app/clarifications.md`](specs/dod-ios-app/clarifications.md) — CL-1..CL-10 decisions with rationale.
+## Data and where it lives
 
-Every PR should cite the T-ID and AC IDs it implements (constitution §11).
+| Data | Where |
+|------|-------|
+| Cached recipes, lists, images, comments, ratings; Cooking Journal | SwiftData, local store |
+| Saved recipes, collections | SwiftData, a separate store. Mirrored to the user's private CloudKit database (`iCloud.com.dutchovendaddy.DODApp`) only if the user turns on iCloud Sync (off by default) |
+| Cook photos, recipe annotations, profile photo | Files on the device |
+| Shopping List, widget snapshots | App Group `group.com.dutchovendaddy.DODApp` |
+| Guest comment identity, sign-in session, profile | Keychain |
+| Settings and preferences | `UserDefaults` |
 
-## Prerequisites
+What leaves the device:
+
+- Recipe and article requests, comments and ratings (name and email included) go to dutchovendaddy.com.
+- Anonymous usage events go to TelemetryDeck, and recipe and article opens go to Google Analytics 4. Both follow the "Share Anonymous Usage Data" setting, which is on by default. GA4 sends nothing unless its keys are set at build time.
+- The APNs device token and notification choices go to the push Worker ([`backend/new-recipe-push`](backend/new-recipe-push/README.md)).
+- Sign in with Apple or Google talks to those providers; account deletion calls [`backend/siwa-revoke`](backend/siwa-revoke/README.md).
+
+The schema and migration rules are in [`Packages/DODPersistence/MIGRATION.md`](Packages/DODPersistence/MIGRATION.md).
+
+## Build
 
 ```bash
 brew install xcodegen swiftlint swift-format
-```
-
-- **XcodeGen** generates `DODApp.xcodeproj` from `project.yml`. Never edit the `.xcodeproj` by hand.
-- **SwiftLint** runs at build time and in CI. Warnings fail the build.
-- **swift-format** is run via `bin/format.sh` or your pre-commit hook.
-
-## First-time setup
-
-```bash
-git clone <repo> DODApp
-cd DODApp
-xcodegen generate     # produces DODApp.xcodeproj
+git clone <repo> DODApp && cd DODApp
+xcodegen generate          # DODApp.xcodeproj is generated; never edit it by hand
 open DODApp.xcodeproj
 ```
 
-Build target: **DODApp** scheme, any iOS 17+ simulator (iPhone 15 by default).
+Scheme **DODApp**, any iOS 17 or later simulator. Building with Xcode 26 or later is required (iOS 26 SDK).
+
+Device builds and archives need `App/DODApp.local.xcconfig` (gitignored) with `DEVELOPMENT_TEAM`. The same file can hold the optional keys listed in [`App/DODApp.xcconfig`](App/DODApp.xcconfig); with them blank, the matching feature does nothing.
+
+## Test
+
+```bash
+bin/lint.sh                                        # SwiftLint, strict
+bin/format.sh                                      # swift-format
+(cd Packages/DODDomain && swift test)              # one package
+xcodebuild -project DODApp.xcodeproj -scheme DODApp \
+  -destination 'platform=iOS Simulator,name=iPhone 17' test
+```
+
+Test targets: package unit tests, `DODDesignSystem` snapshot tests (simulator only), `DODAppUnitTests`, `DODAppUITests` (smoke), `DODAppE2ETests` (journeys, in `UITests/E2E/`), and `Packages/DODIntegrationTests` (live site; runs only with `DOD_RUN_LIVE_TESTS=1`).
+
+GitHub Actions workflows are in the repo but currently disabled. `main` still requires a `CI required` status, which the maintainer's own test machine posts. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Release
+
+Only the maintainer can ship: it needs the Apple signing team, an App Store Connect API key and the build-time keys. See [`Marketing/CICD.md`](Marketing/CICD.md). `main` is the 2.0 line; `release/v1` is for 1.x fixes.
 
 ## Project layout
 
 ```
-DODApp.xcodeproj/          # generated by XcodeGen — do not commit
-App/                       # @main entry, RootView, composition root
-Packages/                  # 11 modular Swift Packages
-  DODDomain/               # pure value types
-  DODSupport/              # tiny utilities
-  DODDesignSystem/         # colors, typography, components
-  DODAnalytics/            # TelemetryDeck wrapper
-  DODNetworking/           # WP REST + JSON-LD parser
-  DODPersistence/          # SwiftData cache + saves
-  DODFeatureFeed/
-  DODFeatureCategories/
-  DODFeatureSearch/
-  DODFeatureRecipeDetail/
-  DODFeatureSaved/
-specs/                     # constitution, spec, plan, tasks, clarifications
-.github/workflows/         # CI
-bin/                       # dev scripts (format, etc.)
+App/            entry point, composition root, App Intents
+Widget/         widgets and Control Center controls
+LiveActivity/   Live Activity extension
+Shared/         intents compiled into app and extensions
+Packages/       Swift packages: Domain, Support, DesignSystem, Analytics, Networking,
+                Persistence, CookActivity, Intelligence, Feature{Feed,Categories,Search,
+                RecipeDetail,Saved,Profile}, IntegrationTests
+AppTests/ UITests/
+backend/        two Cloudflare Workers (push, Sign in with Apple revoke)
+specs/          constitution, spec, plan, tasks, clarifications
+Marketing/      App Store, TestFlight and release docs
 ```
 
-Each module owns its sources and tests. Layering is compiler-enforced — see [`specs/dod-ios-app/plan.md`](specs/dod-ios-app/plan.md) §1.
+## Known limits
 
-## Workflow
+- Recipes and articles come from the website, so their text is English.
+- Spanish covers only the strings in the `DODFeatureFeed` and `DODFeatureRecipeDetail` catalogs.
+- Only saved recipes and collections sync through iCloud. The journal, Shopping List and profile stay on the device.
+- Inline videos do not play offline.
+- Heat Coach's weather auto-fill uses WeatherKit, but `App/DODApp.entitlements` has no WeatherKit entitlement, so expect it not to work in signed builds.
 
-1. Pick a task from [`specs/dod-ios-app/tasks.md`](specs/dod-ios-app/tasks.md).
-2. Branch: `feat/T-NNN-short-slug` (or `fix/`, `spec/`).
-3. PR description cites the T-ID **and** the AC IDs from `spec.md` it implements (constitution §11).
-4. CI green + human approval required to merge.
+## Specs
 
-## Formatting
-
-```bash
-bin/format.sh             # runs swift-format across the tree
-```
-
-## Known limitations (v1.0)
-
-- Saved recipes are device-local. Reinstalling the app wipes them (AC-5.7). iCloud sync is v2.
-- Inline videos do not play offline (AC-5.5).
-- Search is title + excerpt only; ingredient-body search is v2 (AC-3.2).
+Built spec-first: [`specs/constitution.md`](specs/constitution.md), then [`spec.md`](specs/dod-ios-app/spec.md), [`plan.md`](specs/dod-ios-app/plan.md), [`tasks.md`](specs/dod-ios-app/tasks.md) and [`clarifications.md`](specs/dod-ios-app/clarifications.md).

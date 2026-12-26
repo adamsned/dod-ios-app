@@ -36,7 +36,7 @@ This repo is spec-first ([`specs/constitution.md`](specs/constitution.md)) and o
    - PR body cites the T-IDs **and** the AC-IDs it implements (per [`specs/constitution.md`](specs/constitution.md) §11).
    - Request review from the relevant code owner (see [`.github/CODEOWNERS`](.github/CODEOWNERS)).
 
-6. **CI must be green** before merge. L1–L4 of the [test pyramid](specs/constitution.md#6-testing--required-for-every-pr) run on every PR; L5 (end-to-end user journeys) runs only when the PR carries the `e2e` label, on `push` to `main`, on `workflow_dispatch`, and nightly. See ["Does my PR need E2E?"](#does-my-pr-need-e2e) below.
+6. **`CI required` must be green** before merge. The GitHub Actions workflows are currently disabled, so no checks start on their own: the status is posted by the maintainer's own test machine. Run the local checks below and ask the maintainer to run the full check. When the workflows are enabled, L1 and L4 and the app build run on every PR, L3 runs on pushes, and L5 (user journeys) runs on pushes, nightly, manually, or on PRs labelled `e2e`. See ["Does my PR need E2E?"](#does-my-pr-need-e2e).
 
 7. **Merge style:** squash for `feat/`/`fix/` (one PR = one commit on main), merge commit for multi-task clusters that need history preserved.
 
@@ -62,7 +62,7 @@ If implementation reveals a spec gap, stop and amend the spec first. Do not pape
 
 ## Does my PR need E2E?
 
-The L5 end-to-end user-journey suite (`DODAppE2ETests`) runs the seed five journeys against a real simulator (open → tap recipe → see detail; search → tap → see detail; save → confirm → unsave → empty state; Cook Mode walk + exit; widget deep-link probe). It's slower than the L1–L4 layers and runs only on PRs that opt in via the `e2e` label.
+The L5 end-to-end user-journey suite (`DODAppE2ETests`, in `UITests/E2E/`) runs journeys against a real simulator. It is slower than the L1–L4 layers, so on PRs it is opt-in through the `e2e` label (with the workflows disabled, run it locally).
 
 **Apply the `e2e` label** if your PR touches any of:
 
@@ -103,6 +103,4 @@ xcodebuild -scheme DODApp \
   -only-testing:DODAppE2ETests test
 ```
 
-(Optional pre-push — CI catches failures either way, but iterating locally is faster than waiting on a runner.)
-
-If you're in a hurry, at minimum run `bin/format.sh` and `swiftlint`. CI will catch the rest, but you'll iterate faster locally.
+At minimum run `bin/format.sh`, `swiftlint` and the tests of the packages you changed.

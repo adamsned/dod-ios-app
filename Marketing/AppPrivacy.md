@@ -1,5 +1,7 @@
 # App Store Privacy Questionnaire — v1.0
 
+> **Out of date: do not submit from this page as written.** It predates Sign in with Apple and Google, the Google Analytics 4 mirror and remote push. `App/PrivacyInfo.xcprivacy` now also declares Name and Device ID. Re-check the App Store answers against the manifest and the README's data section.
+
 **Status:** T-182 draft. Verify line-by-line against constitution §9 before submitting. Amended 2026-05-24 for CL-21 (comments + ratings, US-13/14/15). Amended 2026-05-28 for CL-94 + CL-95 + CL-96 (CloudKit private-DB sync, US-41 / T-700..T-708) — see the new "What changes for v1.x (CloudKit sync)" section below.
 
 When submitting v1.0 to App Store Connect, answer the **App Privacy** section exactly as below. Every claim here traces to a constitution clause; deviating requires a constitution amendment + a new audit.
