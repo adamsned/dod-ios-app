@@ -156,6 +156,25 @@ import Testing
     /// swapped in after the one-shot already fired at the default) rather than
     /// the first-load one-shot itself. `resyncServingsIfSourceYieldChanged()` had
     /// the identical `clampToRange` bug.
+    /// DUT-3592 — a source yield above the stepper's 1...24 range must not snap
+    /// the stepper to 24 on first load. Fully awaited and order-independent: it
+    /// uses its own fake dependencies and a unique recipe id.
+    @Test func stepperAboveRangeSourceDoesNotSnapTo24() async throws {
+        let dependencies = FakeRecipeDetailDependencies()
+        dependencies.parsedRecipe = RecipeDetailTestFixtures.makeRecipe(
+            id: 422,
+            withDetail: true,
+            servings: 36
+        )
+        let viewModel = Self.makeViewModel(dependencies: dependencies, listItemID: 422)
+        await viewModel.onAppear()
+        #expect(viewModel.sourceServings == 36)
+        viewModel.resetServingsToSourceIfFirstLoad()
+        #expect(viewModel.userServings == 36)  // must NOT snap to 24
+        #expect(viewModel.userServings != viewModel.userServingsRange.upperBound)
+        #expect(viewModel.servingsScaleFactor == 1.0)
+    }
+
     @Test func resyncDoesNotClampSourceServingsAboveStepperRange() async throws {
         let dependencies = FakeRecipeDetailDependencies()
         dependencies.parsedRecipe = RecipeDetailTestFixtures.makeRecipe(
