@@ -349,6 +349,8 @@ public final class ShoppingListViewModel {
     /// that gap. Persists.
     public func add(recipes: [Recipe]) {
         let newRows = Self.applyMetricPreference(Self.rows(from: recipes), defaults: defaults)
+        // DUT-3394: a checked line that is added again is needed again.
+        checkedIDs.subtract(Self.reAddedIDs(existing: items, adding: newRows))
         items = Self.dedupedAppend(existing: items, adding: newRows)
         rebuildVisibleItems()
         persist()
