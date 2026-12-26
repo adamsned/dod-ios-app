@@ -78,4 +78,16 @@ import Testing
         store.delete(forRecipeID: 5)
         #expect(store.annotation(forRecipeID: 5) == nil)
     }
+
+    // DUT-3381: a failed write must throw so the caller can warn instead of losing the drawing.
+    @Test func saveThrowsWhenTheDirectoryCannotBeCreated() throws {
+        let blocker = FileManager.default.temporaryDirectory
+            .appendingPathComponent("RecipeAnnotationStoreTests-blocker-\(UUID().uuidString)")
+        try Data([0x00]).write(to: blocker)
+        defer { try? FileManager.default.removeItem(at: blocker) }
+        let store = FileRecipeAnnotationStore(directory: blocker)
+        let record = RecipeAnnotationRecord(drawingData: Data([0x01]), canvasWidth: 300)
+        #expect(throws: (any Error).self) { try store.save(record, forRecipeID: 1) }
+        #expect(store.annotation(forRecipeID: 1) == nil)
+    }
 }
