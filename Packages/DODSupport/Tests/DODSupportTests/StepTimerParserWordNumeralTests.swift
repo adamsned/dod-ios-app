@@ -19,6 +19,10 @@ import Testing
         #expect(StepTimerParser.firstDuration(in: "Rest an hour") == .seconds(3600))
     }
 
+    @Test func articleSecondIsOrdinalNotDuration() {
+        #expect(StepTimerParser.firstDuration(in: "Add a second layer and bake 30 minutes") == .seconds(1800))
+    }
+
     @Test func hourAndAHalf() {
         #expect(StepTimerParser.firstDuration(in: "Bake for an hour and a half") == .seconds(5400))
         #expect(StepTimerParser.firstDuration(in: "Simmer 1 hour and a half") == .seconds(5400))
