@@ -40,6 +40,14 @@ extension ShoppingListViewModel {
         return result
     }
 
+    /// The ids of the `existing` rows that `adding` brings back: adding a recipe
+    /// again means its lines are needed again (DUT-3394).
+    nonisolated static func reAddedIDs(existing: [Item], adding: [Item]) -> Set<UUID> {
+        let addedKeys = Set(occurrenceKeys(for: adding))
+        let matches = zip(existing, occurrenceKeys(for: existing)).filter { addedKeys.contains($0.1) }
+        return Set(matches.map { $0.0.id })
+    }
+
     /// The per-batch occurrence key for each row, in order: the Nth identical
     /// `(recipeTitle, ingredientText)` line in the batch gets `occurrence == N`.
     private nonisolated static func occurrenceKeys(for rows: [Item]) -> [RowKey] {

@@ -146,13 +146,16 @@ public struct ShoppingListStore: @unchecked Sendable {
         let dedupBase = existingItems.filter { !maskedIDs.contains($0.id) }
         let newRows = ShoppingListViewModel.newRows(existing: dedupBase, adding: rows)
         let merged = existingItems + newRows
+        // DUT-3394: a checked row that is added again is needed again.
+        let checked = Set(current?.checkedIDs ?? [])
+        let needed = checked.intersection(ShoppingListViewModel.reAddedIDs(existing: dedupBase, adding: rows))
 
         save(
             items: merged,
-            checked: Set(current?.checkedIDs ?? []),
+            checked: checked.subtracting(needed),
             alreadyHave: maskedIDs
         )
-        return newRows.count
+        return newRows.count + needed.count
     }
 
     /// DUT-1015 — add one free-text line (e.g. from Siri "add butter"). Same
