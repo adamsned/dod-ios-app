@@ -42,6 +42,11 @@ struct CollectionsShelf: View {
         .accessibilityIdentifier("dod.saved.collectionsShelf")
     }
 
+    /// DUT-3260: the VoiceOver label for a collection chip, so the count is not read as a bare number.
+    nonisolated static func chipLabel(name: String, count: Int) -> String {
+        "\(name), \(count) \(count == 1 ? "recipe" : "recipes")"
+    }
+
     private func collectionChip(_ collection: RecipeCollection) -> some View {
         chip(
             title: "\(collection.name)  \(collection.recipeCount)",
@@ -49,6 +54,7 @@ struct CollectionsShelf: View {
             action: { onSelect(collection) }
         )
         .accessibilityIdentifier("dod.saved.collectionChip")
+        .accessibilityLabel(Self.chipLabel(name: collection.name, count: collection.recipeCount))
         .contextMenu {
             Button {
                 onRename(collection)
@@ -95,5 +101,6 @@ struct CollectionsShelf: View {
                 )
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
