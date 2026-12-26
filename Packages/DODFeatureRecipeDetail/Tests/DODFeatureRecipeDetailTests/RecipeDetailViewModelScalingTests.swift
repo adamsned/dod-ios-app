@@ -151,6 +151,24 @@ import Testing
         #expect(viewModel.servingsScaleFactor == 1.0)
     }
 
+    /// DUT-3397: + / − on a recipe yielding more than 24 must not snap to 24.
+    @Test func stepperAboveRangeSourceDoesNotSnapTo24() async throws {
+        let dependencies = FakeRecipeDetailDependencies()
+        dependencies.parsedRecipe = RecipeDetailTestFixtures.makeRecipe(
+            id: 422,
+            withDetail: true,
+            servings: 30
+        )
+        let viewModel = Self.makeViewModel(dependencies: dependencies, listItemID: 422)
+        await viewModel.onAppear()
+        viewModel.resetServingsToSourceIfFirstLoad()
+        #expect(viewModel.userServingsRange == 1...30)
+        viewModel.setUserServings(30)
+        #expect(viewModel.userServings == 30)
+        viewModel.setUserServings(29)
+        #expect(viewModel.userServings == 29)
+    }
+
     /// Same regression as ``firstLoadDoesNotClampSourceServingsAboveStepperRange``,
     /// but through the DUT-315 resync path (a different, larger-yield recipe
     /// swapped in after the one-shot already fired at the default) rather than
