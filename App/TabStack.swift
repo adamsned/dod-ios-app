@@ -107,6 +107,8 @@ struct TabStack: View {
     /// the modal and never disturb the Feed's stack behind it. Reset to empty every
     /// time the sheet re-presents (see the `.sheet` `onDismiss`).
     @State var searchPath: [RecipeRoute] = []
+    /// Regular on a full-width iPad, where the Search sheet is a small centered card.
+    @Environment(\.horizontalSizeClass) var horizontalSizeClass
 
     init(
         tab: AppTab,
@@ -217,6 +219,7 @@ struct TabStack: View {
     /// delivered rather than one overwriting the other.
     private func consumeExternalRoutes() {
         guard !externalRoute.isEmpty else { return }
+        showSearch = false  // a deep link / Spotlight recipe must not open hidden behind the Search sheet
         for route in externalRoute.drain() {
             switch route {
             case .replaceStack(let destination):
