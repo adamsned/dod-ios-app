@@ -236,6 +236,12 @@ import Testing
         #expect(StepTimerParser.firstDuration(in: "Bake 1 hour 30 minutes") == .seconds(5400))
     }
 
+    @Test func hourAndAHalf() {
+        // DUT-3399: "1 hour and a half" ran 30 minutes short.
+        #expect(StepTimerParser.firstDuration(in: "Simmer 1 hour and a half") == .seconds(5400))
+        #expect(StepTimerParser.firstDuration(in: "1 hour, then rest 30 minutes") == .seconds(3600))
+    }
+
     @Test func mixedFollowUpWithInterveningWords() {
         // "1 hour, then rest, 30 minutes" — the intervening "then rest" means
         // there's no immediate numeric after the glue-skipped index, so no follow-up.
