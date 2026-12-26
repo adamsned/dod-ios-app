@@ -96,7 +96,7 @@ public final class RecipeDetailViewModel {
     public internal(set) var userServings: Int = RecipeDetailViewModel.defaultServings
     /// Servings stepper range (AC-31.2). 1..24 — single serving up to
     /// roughly 4× a typical 6-serving recipe.
-    public let userServingsRange: ClosedRange<Int> = 1...24
+    public var userServingsRange: ClosedRange<Int> { 1...max(24, sourceServings) }
     /// Fallback default when the recipe hasn't loaded yet or didn't
     /// publish a `recipeYield` block (AC-31.3 second sentence).
     public static let defaultServings: Int = 4
