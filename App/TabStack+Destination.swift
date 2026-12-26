@@ -43,14 +43,14 @@ extension TabStack {
         switch route {
         case .recipe(let item, let autoStartCookMode):
             recipeDestination(item: item, autoStartCookMode: autoStartCookMode) {
-                searchPath.append($0)
+                pushFromSearch($0)
             }
         case .recipeSeries(let items, let startID, let autoStartCookMode):
             recipeSeriesDestination(items: items, startID: startID, autoStartCookMode: autoStartCookMode) {
-                searchPath.append($0)
+                pushFromSearch($0)
             }
         case .category(let category):
-            categoryDestination(category) { searchPath.append($0) }
+            categoryDestination(category) { pushFromSearch($0) }
         }
     }
 
@@ -200,7 +200,7 @@ extension TabStack {
         NavigationStack(path: $searchPath) {
             SearchView(
                 viewModel: SearchViewModel(dependencies: dependencies.searchDependencies()),
-                onSelect: { item in searchPath.append(.recipe(item: item)) },
+                onSelect: { item in pushFromSearch(.recipe(item: item)) },
                 onSave: { item, report in
                     Task {
                         let didSave = await Self.saveFromCard(
@@ -214,7 +214,7 @@ extension TabStack {
                 },
                 // T-799 / CL-193: browse-category tap → push the category's recipes
                 // onto the MODAL's stack (resolved via `searchModalDestination`).
-                onSelectCategory: { category in searchPath.append(.category(category)) },
+                onSelectCategory: { category in pushFromSearch(.category(category)) },
                 // DUT-534 Part 2 — the card snackbar's "View" opens the Shopping List.
                 openShoppingList: openShoppingList,
                 // The sheet dismisses via the header's top-right "Done".
