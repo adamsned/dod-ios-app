@@ -108,9 +108,15 @@ public enum StepTimerParser {
         var cursor = index
         while cursor < text.endIndex {
             if let half = readHalfAnHour(in: text, from: cursor) { return half }
-            if let quantity = readQuantity(in: text, from: cursor) ?? readWordQuantity(in: text, from: cursor) {
+            let numeric = readQuantity(in: text, from: cursor)
+            if let quantity = numeric ?? readWordQuantity(in: text, from: cursor) {
                 let afterSpace = skipWhitespace(in: text, from: quantity.after)
                 if let unit = readUnit(in: text, from: afterSpace) {
+                    // "a second layer" is the ordinal, not 1 s.
+                    if numeric == nil, quantity.value == 1, unit.unit == .seconds {
+                        cursor = quantity.after
+                        continue
+                    }
                     return QuantityUnit(quantity: quantity.value, unit: unit.unit, afterIndex: unit.after)
                 }
                 cursor = quantity.after
